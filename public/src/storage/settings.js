@@ -5,6 +5,7 @@ export const COLOR_MODES = Object.freeze({
 
 const STORAGE_KEY = 'glyple.colormode';
 const LEGACY_COOKIE_KEY = 'colormode';
+const HOW_TO_PLAY_SEEN_KEY = 'glyple.howtoplay.seen';
 
 function isValidMode(value) {
   return value === COLOR_MODES.COLOR || value === COLOR_MODES.MONO;
@@ -67,4 +68,24 @@ export function toggleColorMode(currentMode) {
   return currentMode === COLOR_MODES.COLOR
     ? COLOR_MODES.MONO
     : COLOR_MODES.COLOR;
+}
+
+export function hasSeenHowToPlay({
+  storage = globalThis.localStorage,
+} = {}) {
+  try {
+    return storage?.getItem(HOW_TO_PLAY_SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function markHowToPlaySeen({
+  storage = globalThis.localStorage,
+} = {}) {
+  try {
+    storage?.setItem(HOW_TO_PLAY_SEEN_KEY, '1');
+  } catch {
+    // プライベートモード等の例外を無視する
+  }
 }

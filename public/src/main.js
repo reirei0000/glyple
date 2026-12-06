@@ -2,11 +2,14 @@ import { BOARD_SIZE } from './data/glyphs.js';
 import { edgesToSegments, pointIdToCoord } from './core/glyph.js';
 import { GameState } from './core/gameState.js';
 import {
+  hasSeenHowToPlay,
   loadColorMode,
+  markHowToPlaySeen,
   saveColorMode,
   toggleColorMode,
 } from './storage/settings.js';
 import { DomView, getInvalidGlyphMessage } from './ui/domView.js';
+import { HowToPlayModal } from './ui/howToPlayModal.js';
 import { PointerInputController } from './ui/input.js';
 import { CanvasRenderer } from './ui/renderer.js';
 import { ShareModal } from './ui/shareModal.js';
@@ -67,6 +70,16 @@ function startApp() {
 
   const shareModal = new ShareModal({
     onReplay: resetGame,
+  });
+
+  const howToPlayModal = new HowToPlayModal({
+    onClose: () => {
+      markHowToPlaySeen();
+    },
+  });
+
+  view.bindHelpOpen(() => {
+    howToPlayModal.open({ colorMode });
   });
 
   function openShareModal() {
@@ -167,6 +180,9 @@ function startApp() {
     if (shareModal.isOpen) {
       openShareModal();
     }
+    if (howToPlayModal.isOpen) {
+      howToPlayModal.open({ colorMode });
+    }
   });
 
   function renderFrame() {
@@ -224,6 +240,10 @@ function startApp() {
   }
 
   requestRender();
+
+  if (!hasSeenHowToPlay()) {
+    howToPlayModal.open({ colorMode });
+  }
 }
 
 if (document.readyState === 'loading') {

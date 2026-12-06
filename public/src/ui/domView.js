@@ -20,6 +20,7 @@ export function getInvalidGlyphMessage(lang = globalThis.navigator?.language) {
 export class DomView {
   constructor(doc = document) {
     this._doc = doc;
+    this._helpBtn = doc.getElementById('help-btn');
     this._modeEl = doc.getElementById('mode');
     this._boardContainerEl = doc.getElementById('board-container');
     this._toastEl = doc.getElementById('toast');
@@ -61,6 +62,10 @@ export class DomView {
 
   bindModeToggle(handler) {
     this._modeEl.addEventListener('click', handler);
+  }
+
+  bindHelpOpen(handler) {
+    this._helpBtn?.addEventListener('click', handler);
   }
 
   bindPostGameActions({ onShare, onReplay }) {

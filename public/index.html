@@ -54,6 +54,17 @@
         width: 70px;
         justify-content: flex-start;
       }
+      .icon-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        padding: 0;
+        margin: 0;
+        line-height: 1;
+        cursor: pointer;
+      }
       header #title {
         font-weight: 700;
         font-size: clamp(22px, 5vmin, 30px);
@@ -301,6 +312,137 @@
         color: #59fbea;
         text-align: center;
       }
+
+      .htp-dialog {
+        width: min(410px, 92vw);
+        gap: 10px;
+      }
+      .htp-summary {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: #ffffff;
+      }
+      .htp-rules {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #cdd8d7;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .htp-example-heading {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #5cb8ad;
+        border-top: 1px solid #275754;
+        padding-top: 8px;
+      }
+      .htp-example-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .htp-example-board {
+        flex: 0 0 124px;
+        width: 124px;
+        height: 124px;
+        border: 1px solid #275754;
+        background: #000000;
+      }
+      .htp-example-board canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .htp-legend {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .htp-legend-item {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .htp-legend-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #ffffff;
+      }
+      .htp-legend-desc {
+        font-size: 12px;
+        color: #98a4ad;
+      }
+      .htp-swatch {
+        display: inline-block;
+        width: 28px;
+        height: 5px;
+      }
+      .htp-swatch-green {
+        background: #52c97a;
+      }
+      .htp-swatch-other {
+        background: #cab558;
+      }
+      .htp-swatch-other.is-dashed {
+        background: repeating-linear-gradient(
+          90deg,
+          #cab558 0 5px,
+          transparent 5px 10px
+        );
+      }
+      .htp-badges {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        padding-top: 2px;
+      }
+      .htp-badge-chip {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 5px 4px;
+        background: #060b0d;
+        border: 1px solid #1d3c3a;
+        font-size: 12px;
+        color: #e2eceb;
+      }
+      .htp-badge-icon {
+        width: 24px;
+        height: 24px;
+        flex: 0 0 24px;
+      }
+      .htp-badge-icon .answer-svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .htp-footer {
+        border-top: 1px solid #275754;
+        padding-top: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 12px;
+        color: #98a4ad;
+      }
+      .htp-footer a {
+        color: #59fbea;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        font-weight: 600;
+        align-self: flex-start;
+      }
       .share-actions {
         display: flex;
         flex-direction: column;
@@ -327,7 +469,7 @@
   </head>
   <body>
     <header>
-      <div id='help'><a style='text-decoration: none;' target="_blank" rel="noopener noreferrer" href=help.html>❔</a></div>
+      <div id='help'><button type='button' id='help-btn' class='icon-btn' aria-label='How To Play'>❔</button></div>
       <div id='title'>Glyple</div>
       <div id='mode'> </div>
     </header>
@@ -351,6 +493,59 @@
       <div id='post-game-actions' hidden>
         <button type='button' id='open-share-btn' class='action-btn primary'>📤 結果をシェア</button>
         <button type='button' id='replay-btn' class='action-btn replay'>🔄 もう一度遊ぶ</button>
+      </div>
+    </div>
+
+    <div id='howtoplay-modal' class='share-modal' role='dialog' aria-modal='true' aria-labelledby='howtoplay-title' hidden>
+      <div id='howtoplay-backdrop' class='share-backdrop'></div>
+      <div class='share-dialog htp-dialog'>
+        <div class='share-header'>
+          <div id='howtoplay-title' class='share-title'>How To Play</div>
+          <button type='button' id='howtoplay-close-btn' class='share-close-btn' aria-label='Close'>✕</button>
+        </div>
+        <p id='howtoplay-summary' class='htp-summary'></p>
+        <ul class='htp-rules'>
+          <li id='howtoplay-rule-1'></li>
+          <li id='howtoplay-rule-2'></li>
+        </ul>
+        <div id='howtoplay-example-title' class='htp-example-heading'>Example</div>
+        <div class='htp-example-row'>
+          <div id='howtoplay-example-board' class='htp-example-board'></div>
+          <div class='htp-legend'>
+            <div class='htp-legend-item'>
+              <div class='htp-legend-head'>
+                <span class='htp-swatch htp-swatch-green'></span>
+                <span id='howtoplay-green-title'></span>
+              </div>
+              <div id='howtoplay-green-desc' class='htp-legend-desc'></div>
+            </div>
+            <div class='htp-legend-item'>
+              <div class='htp-legend-head'>
+                <span id='howtoplay-other-swatch' class='htp-swatch htp-swatch-other'></span>
+                <span id='howtoplay-other-title'></span>
+              </div>
+              <div id='howtoplay-other-desc' class='htp-legend-desc'></div>
+            </div>
+          </div>
+        </div>
+        <div class='htp-badges'>
+          <div class='htp-badge-chip'>
+            <span id='howtoplay-icon-correct' class='htp-badge-icon'></span>
+            <span id='howtoplay-badge-correct'></span>
+          </div>
+          <div class='htp-badge-chip'>
+            <span id='howtoplay-icon-partial' class='htp-badge-icon'></span>
+            <span id='howtoplay-badge-partial'></span>
+          </div>
+          <div class='htp-badge-chip'>
+            <span id='howtoplay-icon-miss' class='htp-badge-icon'></span>
+            <span id='howtoplay-badge-miss'></span>
+          </div>
+        </div>
+        <div class='htp-footer'>
+          <div id='howtoplay-mode-hint'></div>
+          <a id='howtoplay-full-link' href='./help.html' target='_blank' rel='noopener noreferrer'></a>
+        </div>
       </div>
     </div>
 

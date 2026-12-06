@@ -10,6 +10,7 @@ import {
   getHexVertices,
 } from '../public/src/ui/badge.js';
 import { DomView, getInvalidGlyphMessage } from '../public/src/ui/domView.js';
+import { getHowToPlayCopy } from '../public/src/ui/howToPlayModal.js';
 import { CanvasRenderer } from '../public/src/ui/renderer.js';
 import {
   CARD_HEIGHT,
@@ -323,5 +324,17 @@ describe('shareCard', () => {
     assert.ok(texts.includes('1 / 6'));
     assert.ok(texts.includes('ANSWER: advance'));
     assert.ok(texts.includes('#Glyple'));
+  });
+});
+
+describe('HowToPlayModal copy', () => {
+  it('returns Japanese and English localized copy and help links', () => {
+    const ja = getHowToPlayCopy('ja-JP');
+    assert.equal(ja.title, '遊び方');
+    assert.equal(ja.fullHelpHref, './help_ja.html');
+
+    const en = getHowToPlayCopy('en-US');
+    assert.equal(en.title, 'How To Play');
+    assert.equal(en.fullHelpHref, './help.html');
   });
 });

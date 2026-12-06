@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 
 import {
   COLOR_MODES,
+  hasSeenHowToPlay,
   loadColorMode,
+  markHowToPlaySeen,
   saveColorMode,
   toggleColorMode,
 } from '../public/src/storage/settings.js';
@@ -63,5 +65,23 @@ describe('settings storage', () => {
   it('toggles between color and mono', () => {
     assert.equal(toggleColorMode(COLOR_MODES.COLOR), COLOR_MODES.MONO);
     assert.equal(toggleColorMode(COLOR_MODES.MONO), COLOR_MODES.COLOR);
+  });
+
+  it('tracks How To Play seen flag safely in storage', () => {
+    const storage = createMemoryStorage();
+    assert.equal(hasSeenHowToPlay({ storage }), false);
+    markHowToPlaySeen({ storage });
+    assert.equal(hasSeenHowToPlay({ storage }), true);
+
+    const brokenStorage = {
+      getItem() {
+        throw new Error('denied');
+      },
+      setItem() {
+        throw new Error('denied');
+      },
+    };
+    assert.equal(hasSeenHowToPlay({ storage: brokenStorage }), false);
+    assert.doesNotThrow(() => markHowToPlaySeen({ storage: brokenStorage }));
   });
 });
