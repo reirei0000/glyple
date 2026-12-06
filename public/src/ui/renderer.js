@@ -279,10 +279,10 @@ export class CanvasRenderer {
     const last = activePoints[activePoints.length - 1];
 
     ctx.save();
-    ctx.strokeStyle = 'rgba(89, 251, 234, 0.45)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(89, 251, 234, 0.5)';
+    ctx.lineWidth = 4;
     ctx.lineCap = 'round';
-    ctx.setLineDash([6, 6]);
+    ctx.setLineDash([10, 10]);
 
     ctx.beginPath();
     ctx.moveTo(last.x, last.y);
@@ -342,21 +342,21 @@ export class CanvasRenderer {
         continue;
       }
 
-      // 外側ティールリング
-      ctx.strokeStyle = `rgba(89, 251, 234, ${(fade * 0.75).toFixed(3)})`;
-      ctx.lineWidth = 1 + (1 - progress) * 2.5;
+      // 外側ティールリング（指の外周までしっかり広がるサイズ）
+      ctx.strokeStyle = `rgba(89, 251, 234, ${(fade * 0.85).toFixed(3)})`;
+      ctx.lineWidth = 2 + (1 - progress) * 6;
       ctx.shadowColor = 'rgba(89, 251, 234, 0.45)';
-      ctx.shadowBlur = 4;
+      ctx.shadowBlur = 6;
       ctx.beginPath();
       ctx.arc(hit.x, hit.y, hit.radius, 0, Math.PI * 2);
       ctx.stroke();
 
       // 内側ホワイトリング
       const innerR = hit.radius * 0.65;
-      if (innerR > 2) {
+      if (innerR > 4) {
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = `rgba(255, 255, 255, ${(fade * 0.6).toFixed(3)})`;
-        ctx.lineWidth = 1 + (1 - progress) * 1.2;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(fade * 0.7).toFixed(3)})`;
+        ctx.lineWidth = 1.5 + (1 - progress) * 3;
         ctx.beginPath();
         ctx.arc(hit.x, hit.y, innerR, 0, Math.PI * 2);
         ctx.stroke();
@@ -384,21 +384,21 @@ export class CanvasRenderer {
       }
 
       // 大きなジャンプ（別ストローク等）は線で繋がない
-      if (Math.hypot(curr.x - prev.x, curr.y - prev.y) > 140) {
+      if (Math.hypot(curr.x - prev.x, curr.y - prev.y) > 160) {
         continue;
       }
 
-      // 外側ティールトレイル
-      ctx.strokeStyle = `rgba(73, 197, 182, ${(ratio * 0.35).toFixed(3)})`;
-      ctx.lineWidth = 1.5 + ratio * 7;
+      // 外側ティールトレイル（約3倍スケール）
+      ctx.strokeStyle = `rgba(73, 197, 182, ${(ratio * 0.42).toFixed(3)})`;
+      ctx.lineWidth = 4 + ratio * 22;
       ctx.beginPath();
       ctx.moveTo(prev.x, prev.y);
       ctx.lineTo(curr.x, curr.y);
       ctx.stroke();
 
       // 中心のシャープな白芯
-      ctx.strokeStyle = `rgba(244, 255, 254, ${(ratio * 0.85).toFixed(3)})`;
-      ctx.lineWidth = 0.7 + ratio * 2.2;
+      ctx.strokeStyle = `rgba(244, 255, 254, ${(ratio * 0.9).toFixed(3)})`;
+      ctx.lineWidth = 2 + ratio * 6.5;
       ctx.beginPath();
       ctx.moveTo(prev.x, prev.y);
       ctx.lineTo(curr.x, curr.y);
@@ -422,8 +422,8 @@ export class CanvasRenderer {
         continue;
       }
 
-      const radius = (p.size ?? 1.8) * (0.4 + ratio * 0.65);
-      ctx.globalAlpha = ratio * 0.85;
+      const radius = (p.size ?? 4.2) * (0.45 + ratio * 0.65);
+      ctx.globalAlpha = ratio * 0.9;
       ctx.fillStyle = p.color ?? '#b8f8f0';
       ctx.shadowBlur = 0;
 
@@ -431,13 +431,13 @@ export class CanvasRenderer {
       ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
       ctx.fill();
 
-      // 移動方向へ極細の尾を引く
+      // 移動方向へ尾を引く
       if (p.vx !== undefined && p.vy !== undefined) {
         ctx.strokeStyle = p.color ?? '#ffffff';
-        ctx.lineWidth = Math.max(0.7, radius * 0.55);
+        ctx.lineWidth = Math.max(1.4, radius * 0.55);
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
-        ctx.lineTo(p.x - p.vx * 1.8, p.y - p.vy * 1.8);
+        ctx.lineTo(p.x - p.vx * 2.6, p.y - p.vy * 2.6);
         ctx.stroke();
       }
     }
@@ -450,27 +450,35 @@ export class CanvasRenderer {
       return;
     }
 
+    const flareRadius = 44;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     if (typeof ctx.createRadialGradient === 'function') {
       const grad = ctx.createRadialGradient(
         pointerPos.x,
         pointerPos.y,
-        1,
+        2,
         pointerPos.x,
         pointerPos.y,
-        14,
+        flareRadius,
       );
-      grad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
-      grad.addColorStop(0.45, 'rgba(89, 251, 234, 0.35)');
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+      grad.addColorStop(0.42, 'rgba(89, 251, 234, 0.42)');
       grad.addColorStop(1, 'rgba(89, 251, 234, 0)');
       ctx.fillStyle = grad;
     } else {
       ctx.fillStyle = 'rgba(89, 251, 234, 0.4)';
     }
     ctx.beginPath();
-    ctx.arc(pointerPos.x, pointerPos.y, 14, 0, Math.PI * 2);
+    ctx.arc(pointerPos.x, pointerPos.y, flareRadius, 0, Math.PI * 2);
     ctx.fill();
+
+    // 指の外周で位置がわかる細いリング
+    ctx.strokeStyle = 'rgba(89, 251, 234, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(pointerPos.x, pointerPos.y, 34, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.restore();
   }
 }

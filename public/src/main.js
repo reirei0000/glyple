@@ -14,24 +14,28 @@ import { PointerInputController } from './ui/input.js';
 import { CanvasRenderer } from './ui/renderer.js';
 import { ShareModal } from './ui/shareModal.js';
 
-const HIT_INITIAL_RADIUS = 12;
-const HIT_RADIUS_STEP = 3.6;
-const HIT_MAX_RADIUS = 58;
-const TRAIL_MAX_LIFE = 18;
-const TRAIL_MAX_POINTS = 48;
+const HIT_INITIAL_RADIUS = 16;
+const HIT_RADIUS_STEP = 5.8;
+const HIT_MAX_RADIUS = 108;
+const TRAIL_MAX_LIFE = 24;
+const TRAIL_MAX_POINTS = 56;
 const SPARK_COLORS = Object.freeze(['#ffffff', '#c8faf3', '#59fbea', '#d4e4e2']);
-const MAX_SPARKS = 140;
+const MAX_SPARKS = 180;
 
-function createSpark(x, y, { minSpeed = 0.6, maxSpeed = 2.4, minLife = 16, maxLife = 28 } = {}) {
+function createSpark(
+  x,
+  y,
+  { minSpeed = 2.0, maxSpeed = 5.6, minLife = 18, maxLife = 32, spread = 16 } = {},
+) {
   const angle = Math.random() * Math.PI * 2;
   const speed = minSpeed + Math.random() * (maxSpeed - minSpeed);
   const maxLifeVal = Math.floor(minLife + Math.random() * (maxLife - minLife));
   return {
-    x: x + (Math.random() * 6 - 3),
-    y: y + (Math.random() * 6 - 3),
+    x: x + Math.cos(angle) * (Math.random() * spread),
+    y: y + Math.sin(angle) * (Math.random() * spread),
     vx: Math.cos(angle) * speed,
     vy: Math.sin(angle) * speed,
-    size: 1.4 + Math.random() * 1.8,
+    size: 3.0 + Math.random() * 3.2,
     life: maxLifeVal,
     maxLife: maxLifeVal,
     color: SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)],
@@ -123,7 +127,7 @@ function startApp() {
         if (trail.length > TRAIL_MAX_POINTS) {
           trail.shift();
         }
-        const count = dist > 18 ? 2 : 1;
+        const count = dist > 16 ? 3 : 2;
         const sparks = [];
         for (let i = 0; i < count; i += 1) {
           sparks.push(createSpark(x, y));
@@ -140,13 +144,14 @@ function startApp() {
         maxRadius: HIT_MAX_RADIUS,
       });
       const burst = [];
-      for (let i = 0; i < 10; i += 1) {
+      for (let i = 0; i < 16; i += 1) {
         burst.push(
           createSpark(coord.x, coord.y, {
-            minSpeed: 1.8,
-            maxSpeed: 4.5,
-            minLife: 18,
-            maxLife: 32,
+            minSpeed: 3.5,
+            maxSpeed: 8.5,
+            minLife: 20,
+            maxLife: 36,
+            spread: 12,
           }),
         );
       }
