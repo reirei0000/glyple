@@ -9,13 +9,7 @@
     user-scalable=no, initial-scale=1, maximum-scale=1"
     />
 
-    <script src="pixi.min.js"></script>
-    <script src="data.js"></script>
-    <script src="board.js"></script>
-    <script src="games.js"></script>
-    <script>
-      window.addEventListener("load", onLoad);
-    </script>
+    <script type="module" src="./src/main.js"></script>
     <style>
       body {
         height: 100%;
@@ -109,16 +103,11 @@
       }
 
       @keyframes shake {
-        0% {transform: translate(0px, 0px)}
-        25% {transform: translate(4px, 0px)}
-        50% {transform: translate(0px, 0px)}
-        75% {transform: translate(2px, 0px)}
-        100% {transform: translate(0px, 0px)}
-        0% {-webkit-transform: -webkit-translate(0px, 0px)}
-        25% {-webkit-transform: -webkit-translate(4px, 0px)}
-        50% {-webkit-transform: -webkit-translate(0px, 0px)}
-        75% {-webkit-transform: -webkit-translate(2px, 0px)}
-        100% {-webkit-transform: -webkit-translate(0px, 0px)}
+        0% { transform: translate(0px, 0px); }
+        25% { transform: translate(4px, 0px); }
+        50% { transform: translate(0px, 0px); }
+        75% { transform: translate(2px, 0px); }
+        100% { transform: translate(0px, 0px); }
       }
     </style>
   </head>
