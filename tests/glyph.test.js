@@ -12,8 +12,8 @@ import {
 } from '../public/src/core/glyph.js';
 
 describe('GLYPHS dataset integrity', () => {
-  it('contains 141 unique, properly normalized glyphs using valid point IDs', () => {
-    assert.equal(GLYPHS.length, 141);
+  it('contains 143 unique, properly normalized glyphs using valid point IDs', () => {
+    assert.equal(GLYPHS.length, 143);
 
     const seenPaths = new Set();
     const validPointIds = new Set(Object.keys(GLYPH_POINTS));
@@ -53,6 +53,14 @@ describe('glyph core functions', () => {
   it('findGlyphByPath resolves existing glyphs and returns null for unknown paths', () => {
     const advance = findGlyphByPath('0949');
     assert.deepEqual(advance, { path: '0949', names: ['advance'] });
+    assert.deepEqual(findGlyphByPath('1216274548596a7a8a9a'), {
+      path: '1216274548596a7a8a9a',
+      names: ['refresh'],
+    });
+    assert.deepEqual(findGlyphByPath('060937387a9a'), {
+      path: '060937387a9a',
+      names: ['speed'],
+    });
     assert.equal(findGlyphByPath('0123'), null);
     assert.equal(findGlyphByPath(''), null);
   });
