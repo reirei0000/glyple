@@ -5,6 +5,7 @@ import {
   ATTEMPT_STATUS,
   GAME_STATUS,
   GameState,
+  pickRandomGlyph,
 } from '../public/src/core/gameState.js';
 
 const ADVANCE = { path: '0949', names: ['advance'] }; // edges: 09, 49
@@ -92,5 +93,24 @@ describe('GameState', () => {
     const seventh = game.submitPath(['0', '9', '4']);
     assert.deepEqual(seventh, { type: 'ignored', reason: 'game_over' });
     assert.equal(game.attempts.length, 6);
+  });
+
+  it('resets state cleanly for replay and avoids repeating the same glyph', () => {
+    const SEE = { path: '09', names: ['see'] };
+    const game = new GameState({ question: ADVANCE, glyphs: [ADVANCE, SEE] });
+    game.submitPath(['0', '9', '4']);
+    assert.equal(game.isFinished, true);
+
+    game.reset();
+    assert.equal(game.status, GAME_STATUS.PLAYING);
+    assert.equal(game.isFinished, false);
+    assert.equal(game.attempts.length, 0);
+    assert.deepEqual(game.guessedEdges, []);
+    assert.deepEqual(game.matchedEdges, []);
+    assert.deepEqual(game.revealedAnswerEdges, []);
+    assert.equal(game.question.path, SEE.path);
+
+    const picked = pickRandomGlyph([ADVANCE, SEE], () => 0, ADVANCE.path);
+    assert.equal(picked.path, SEE.path);
   });
 });

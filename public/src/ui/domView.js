@@ -1,5 +1,8 @@
+import { MAX_ATTEMPTS } from '../data/glyphs.js';
 import { ATTEMPT_STATUS, GAME_STATUS } from '../core/gameState.js';
 import { COLOR_MODES } from '../storage/settings.js';
+
+const DEFAULT_ANSWER_ICON_SRC = './resources/answer.png';
 
 const ATTEMPT_ICON_SRC = Object.freeze({
   [ATTEMPT_STATUS.CORRECT]: './resources/bg_atari_mono.png',
@@ -19,6 +22,9 @@ export class DomView {
     this._boardContainerEl = doc.getElementById('board-container');
     this._resultEl = doc.getElementById('result');
     this._failResultEl = doc.getElementById('fail_result');
+    this._postGameActionsEl = doc.getElementById('post-game-actions');
+    this._openShareBtn = doc.getElementById('open-share-btn');
+    this._replayBtn = doc.getElementById('replay-btn');
     this._shakeTimerId = null;
   }
 
@@ -34,6 +40,31 @@ export class DomView {
     this._modeEl.addEventListener('click', handler);
   }
 
+  bindPostGameActions({ onShare, onReplay }) {
+    this._openShareBtn?.addEventListener('click', onShare);
+    this._replayBtn?.addEventListener('click', onReplay);
+  }
+
+  setPostGameActionsVisible(visible) {
+    if (this._postGameActionsEl) {
+      this._postGameActionsEl.hidden = !visible;
+    }
+  }
+
+  reset() {
+    for (let i = 1; i <= MAX_ATTEMPTS; i += 1) {
+      const answerIcon = this._doc.getElementById(`answer${i}`);
+      if (answerIcon) {
+        answerIcon.src = DEFAULT_ANSWER_ICON_SRC;
+      }
+    }
+
+    this._resultEl.textContent = '';
+    this._resultEl.style.textDecoration = '';
+    this._failResultEl.textContent = '';
+    this.setPostGameActionsVisible(false);
+  }
+
   renderAttempt({ attemptNumber, glyph, attemptStatus, gameStatus, question }) {
     this._resultEl.textContent = glyph.names.join(',');
 
@@ -45,6 +76,10 @@ export class DomView {
     if (gameStatus === GAME_STATUS.LOST) {
       this._resultEl.style.textDecoration = 'line-through';
       this._failResultEl.textContent = question.names.join(',');
+    }
+
+    if (gameStatus !== GAME_STATUS.PLAYING) {
+      this.setPostGameActionsVisible(true);
     }
   }
 

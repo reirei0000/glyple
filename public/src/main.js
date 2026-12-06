@@ -9,6 +9,7 @@ import {
 import { DomView } from './ui/domView.js';
 import { PointerInputController } from './ui/input.js';
 import { CanvasRenderer } from './ui/renderer.js';
+import { ShareModal } from './ui/shareModal.js';
 
 const HIT_RADIUS_STEP = 5;
 const HIT_MAX_RADIUS = 60;
@@ -33,6 +34,35 @@ function startApp() {
     onBackgroundLoad: () => requestRender(),
   });
   view.mountCanvas(renderer.canvas);
+
+  function resetGame() {
+    shareModal.close();
+    game.reset();
+    hits = [];
+    particles = [];
+    view.reset();
+    requestRender();
+  }
+
+  const shareModal = new ShareModal({
+    onReplay: resetGame,
+  });
+
+  function openShareModal() {
+    if (!game.isFinished) {
+      return;
+    }
+    shareModal.open({
+      gameState: game,
+      colorMode,
+      boardRenderer: renderer,
+    });
+  }
+
+  view.bindPostGameActions({
+    onShare: openShareModal,
+    onReplay: resetGame,
+  });
 
   const input = new PointerInputController({
     element: renderer.canvas,
@@ -61,6 +91,9 @@ function startApp() {
         view.triggerInvalidShake();
       } else if (outcome.type === 'accepted') {
         view.renderAttempt(outcome);
+        if (game.isFinished) {
+          openShareModal();
+        }
       }
       requestRender();
     },
@@ -75,6 +108,9 @@ function startApp() {
     saveColorMode(colorMode);
     view.setColorMode(colorMode);
     requestRender();
+    if (shareModal.isOpen) {
+      openShareModal();
+    }
   });
 
   function renderFrame() {

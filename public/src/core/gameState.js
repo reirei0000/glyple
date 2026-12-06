@@ -18,9 +18,17 @@ export const ATTEMPT_STATUS = Object.freeze({
   MISS: 'miss',
 });
 
-export function pickRandomGlyph(glyphs = GLYPHS, random = Math.random) {
-  const index = Math.floor(random() * glyphs.length);
-  return glyphs[index];
+export function pickRandomGlyph(
+  glyphs = GLYPHS,
+  random = Math.random,
+  excludePath = null,
+) {
+  const candidates =
+    excludePath && glyphs.length > 1
+      ? glyphs.filter((glyph) => glyph.path !== excludePath)
+      : glyphs;
+  const index = Math.floor(random() * candidates.length);
+  return candidates[index];
 }
 
 export class GameState {
@@ -62,10 +70,24 @@ export class GameState {
     return [...this._matchedEdges].sort();
   }
 
+  get maxAttempts() {
+    return this._maxAttempts;
+  }
+
   get revealedAnswerEdges() {
     return this._status === GAME_STATUS.LOST
       ? parseEdges(this._question.path)
       : [];
+  }
+
+  reset(nextQuestion = null) {
+    this._question =
+      nextQuestion ??
+      pickRandomGlyph(this._glyphs, Math.random, this._question?.path ?? null);
+    this._attempts = [];
+    this._status = GAME_STATUS.PLAYING;
+    this._guessedEdges.clear();
+    this._matchedEdges.clear();
   }
 
   submitPath(pointIds) {

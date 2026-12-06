@@ -1,10 +1,16 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { ATTEMPT_STATUS, GAME_STATUS } from '../public/src/core/gameState.js';
+import { ATTEMPT_STATUS, GAME_STATUS, GameState } from '../public/src/core/gameState.js';
 import { COLOR_MODES } from '../public/src/storage/settings.js';
 import { DomView } from '../public/src/ui/domView.js';
 import { CanvasRenderer } from '../public/src/ui/renderer.js';
+import {
+  CARD_HEIGHT,
+  CARD_WIDTH,
+  buildShareFilename,
+  renderShareCardCanvas,
+} from '../public/src/ui/shareCard.js';
 
 function createMockElement() {
   const classes = new Set();
@@ -49,7 +55,14 @@ describe('DomView', () => {
       'board-container': createMockElement(),
       result: createMockElement(),
       fail_result: createMockElement(),
+      'post-game-actions': { ...createMockElement(), hidden: true },
+      'open-share-btn': createMockElement(),
+      'replay-btn': createMockElement(),
       answer1: createMockElement(),
+      answer2: createMockElement(),
+      answer3: createMockElement(),
+      answer4: createMockElement(),
+      answer5: createMockElement(),
       answer6: createMockElement(),
     };
     const body = createMockElement();
@@ -84,6 +97,15 @@ describe('DomView', () => {
     assert.equal(elements.answer6.src, './resources/bg_fail_mono.png');
     assert.equal(elements.result.style.textDecoration, 'line-through');
     assert.equal(elements.fail_result.textContent, 'advance');
+    assert.equal(elements['post-game-actions'].hidden, false);
+
+    view.reset();
+    assert.equal(elements.answer1.src, './resources/answer.png');
+    assert.equal(elements.answer6.src, './resources/answer.png');
+    assert.equal(elements.result.textContent, '');
+    assert.equal(elements.result.style.textDecoration, '');
+    assert.equal(elements.fail_result.textContent, '');
+    assert.equal(elements['post-game-actions'].hidden, true);
 
     view.triggerInvalidShake();
     assert.equal(body.classList.contains('shake'), true);
@@ -104,6 +126,7 @@ describe('CanvasRenderer', () => {
       globalAlpha: 1,
       save: () => ops.push('save'),
       restore: () => ops.push('restore'),
+      translate: (...args) => ops.push(['translate', ...args]),
       fillRect: (...args) => ops.push(['fillRect', ...args]),
       drawImage: (...args) => ops.push(['drawImage', ...args]),
       beginPath: () => ops.push('beginPath'),
@@ -185,5 +208,83 @@ describe('CanvasRenderer', () => {
       globalThis.document = origDocument;
       globalThis.Image = origImage;
     }
+  });
+});
+
+describe('shareCard', () => {
+  it('sanitizes filenames safely', () => {
+    assert.equal(buildShareFilename({ names: ["n'zeer"] }), 'glyple-n-zeer.png');
+    assert.equal(buildShareFilename({ names: ['advance'] }), 'glyple-advance.png');
+  });
+
+  it('renders a full result card canvas with header, icons, board, and answer name', () => {
+    const texts = [];
+    let boardRendered = false;
+
+    const ctx = {
+      fillStyle: '',
+      strokeStyle: '',
+      lineWidth: 0,
+      font: '',
+      textAlign: '',
+      textBaseline: '',
+      fillRect() {},
+      strokeRect() {},
+      beginPath() {},
+      closePath() {},
+      moveTo() {},
+      lineTo() {},
+      quadraticCurveTo() {},
+      arc() {},
+      fill() {},
+      stroke() {},
+      drawImage() {},
+      fillText(text) {
+        texts.push(text);
+      },
+    };
+
+    const mockDoc = {
+      createElement(tag) {
+        assert.equal(tag, 'canvas');
+        return {
+          width: 0,
+          height: 0,
+          getContext() {
+            return ctx;
+          },
+        };
+      },
+    };
+
+    const game = new GameState({ question: { path: '0949', names: ['advance'] } });
+    game.submitPath(['0', '9', '4']);
+
+    const boardRenderer = {
+      renderToContext(_targetCtx, state, offsetX, offsetY) {
+        boardRendered = true;
+        assert.equal(offsetX, 50);
+        assert.equal(offsetY, 156);
+        assert.equal(state.colorMode, COLOR_MODES.COLOR);
+        assert.deepEqual(state.hits, []);
+        assert.deepEqual(state.particles, []);
+      },
+    };
+
+    const canvas = renderShareCardCanvas({
+      gameState: game,
+      colorMode: COLOR_MODES.COLOR,
+      boardRenderer,
+      iconImages: {},
+      doc: mockDoc,
+    });
+
+    assert.equal(canvas.width, CARD_WIDTH);
+    assert.equal(canvas.height, CARD_HEIGHT);
+    assert.equal(boardRendered, true);
+    assert.ok(texts.includes('Glyple'));
+    assert.ok(texts.includes('1 / 6'));
+    assert.ok(texts.includes('ANSWER: advance'));
+    assert.ok(texts.includes('#Glyple'));
   });
 });

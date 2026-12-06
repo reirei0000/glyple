@@ -56,19 +56,28 @@ export class CanvasRenderer {
     return this._canvas;
   }
 
-  render({
-    colorMode = COLOR_MODES.COLOR,
-    hits = [],
-    particles = [],
-    activePoints = [],
-    guessedSegments = [],
-    matchedSegments = [],
-    revealedSegments = [],
-  }) {
-    const ctx = this._ctx;
+  render(state) {
+    this.renderToContext(this._ctx, state, 0, 0);
+  }
+
+  renderToContext(
+    ctx,
+    {
+      colorMode = COLOR_MODES.COLOR,
+      hits = [],
+      particles = [],
+      activePoints = [],
+      guessedSegments = [],
+      matchedSegments = [],
+      revealedSegments = [],
+    },
+    offsetX = 0,
+    offsetY = 0,
+  ) {
     const theme = THEMES[colorMode] ?? THEMES[COLOR_MODES.COLOR];
 
     ctx.save();
+    ctx.translate(offsetX, offsetY);
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, this._width, this._height);
 
@@ -76,27 +85,26 @@ export class CanvasRenderer {
       ctx.drawImage(this._bgImage, 0, 0, this._width, this._height);
     }
 
-    this._drawCircles(hits, '#ff00ff', theme.effectAlpha, (p) => p.radius);
-    this._drawCircles(particles, '#eeeeff', theme.effectAlpha, (p) => p.life / 10);
-    this._drawCircles(activePoints, '#ffffff', theme.effectAlpha, () => 12);
+    this._drawCircles(ctx, hits, '#ff00ff', theme.effectAlpha, (p) => p.radius);
+    this._drawCircles(ctx, particles, '#eeeeff', theme.effectAlpha, (p) => p.life / 10);
+    this._drawCircles(ctx, activePoints, '#ffffff', theme.effectAlpha, () => 12);
 
-    this._drawSegments(guessedSegments, theme.guessed);
-    this._drawSegments(matchedSegments, theme.matched);
-    this._drawPolyline(activePoints, theme.active);
+    this._drawSegments(ctx, guessedSegments, theme.guessed);
+    this._drawSegments(ctx, matchedSegments, theme.matched);
+    this._drawPolyline(ctx, activePoints, theme.active);
 
     for (const style of theme.revealed) {
-      this._drawSegments(revealedSegments, style);
+      this._drawSegments(ctx, revealedSegments, style);
     }
 
     ctx.restore();
   }
 
-  _drawCircles(items, color, alpha, getRadius) {
+  _drawCircles(ctx, items, color, alpha, getRadius) {
     if (items.length === 0) {
       return;
     }
 
-    const ctx = this._ctx;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.fillStyle = color;
@@ -114,12 +122,11 @@ export class CanvasRenderer {
     ctx.restore();
   }
 
-  _drawSegments(segments, { color, width, alpha, dash }) {
+  _drawSegments(ctx, segments, { color, width, alpha, dash }) {
     if (segments.length === 0) {
       return;
     }
 
-    const ctx = this._ctx;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = color;
@@ -137,12 +144,11 @@ export class CanvasRenderer {
     ctx.restore();
   }
 
-  _drawPolyline(points, { color, width, alpha }) {
+  _drawPolyline(ctx, points, { color, width, alpha }) {
     if (points.length < 2) {
       return;
     }
 
-    const ctx = this._ctx;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = color;

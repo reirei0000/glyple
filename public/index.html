@@ -129,6 +129,140 @@
         text-align: center;
       }
 
+      #post-game-actions {
+        flex: 0 0 auto;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        padding: 6px 12px 2px;
+      }
+      #post-game-actions[hidden] {
+        display: none;
+      }
+
+      .action-btn {
+        appearance: none;
+        border: 1px solid #3c4659;
+        border-radius: 8px;
+        background: #161b26;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 8px 14px;
+        cursor: pointer;
+        transition: background-color 0.15s, border-color 0.15s;
+      }
+      .action-btn:hover {
+        background: #232b3c;
+        border-color: #5b6985;
+      }
+      .action-btn.primary {
+        background: #1d9bf0;
+        border-color: #1d9bf0;
+        color: #ffffff;
+      }
+      .action-btn.primary:hover {
+        background: #1a8cd8;
+        border-color: #1a8cd8;
+      }
+      .action-btn.replay {
+        background: #2e5c3a;
+        border-color: #3f7a4f;
+      }
+      .action-btn.replay:hover {
+        background: #397248;
+        border-color: #4f9462;
+      }
+
+      .share-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        box-sizing: border-box;
+      }
+      .share-modal[hidden] {
+        display: none;
+      }
+      .share-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.78);
+      }
+      .share-dialog {
+        position: relative;
+        z-index: 1;
+        width: min(400px, 92vw);
+        max-height: 92dvh;
+        overflow-y: auto;
+        background: #0f131b;
+        border: 1px solid #2d3545;
+        border-radius: 14px;
+        padding: 14px 16px 16px;
+        box-sizing: border-box;
+        color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .share-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .share-title {
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+      .share-close-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: #9aa5b8;
+        font-size: 20px;
+        line-height: 1;
+        padding: 4px 8px;
+        cursor: pointer;
+      }
+      .share-close-btn:hover {
+        color: #ffffff;
+      }
+      .share-preview-wrap {
+        display: flex;
+        justify-content: center;
+        background: #000000;
+        border-radius: 10px;
+        padding: 4px;
+      }
+      #share-preview {
+        display: block;
+        max-width: 100%;
+        max-height: 48dvh;
+        width: auto;
+        height: auto;
+        border-radius: 8px;
+      }
+      #share-status {
+        min-height: 1.2em;
+        font-size: 12px;
+        color: #9ed2ff;
+        text-align: center;
+      }
+      .share-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .share-sub-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
       .shake {
         animation: shake .3s;
       }
@@ -164,6 +298,32 @@
       </div>
       <div id='result'></div>
       <div id='fail_result'></div>
+      <div id='post-game-actions' hidden>
+        <button type='button' id='open-share-btn' class='action-btn primary'>📤 結果をシェア</button>
+        <button type='button' id='replay-btn' class='action-btn replay'>🔄 もう一度遊ぶ</button>
+      </div>
+    </div>
+
+    <div id='share-modal' class='share-modal' role='dialog' aria-modal='true' aria-labelledby='share-title' hidden>
+      <div id='share-backdrop' class='share-backdrop'></div>
+      <div class='share-dialog'>
+        <div class='share-header'>
+          <div id='share-title' class='share-title'>RESULT</div>
+          <button type='button' id='share-close-btn' class='share-close-btn' aria-label='閉じる'>✕</button>
+        </div>
+        <div class='share-preview-wrap'>
+          <img id='share-preview' alt='Glyple result card' />
+        </div>
+        <div id='share-status' role='status' aria-live='polite'></div>
+        <div class='share-actions'>
+          <button type='button' id='share-primary-btn' class='action-btn primary'>𝕏 画像をコピーして X でポスト</button>
+          <div class='share-sub-actions'>
+            <button type='button' id='share-download-btn' class='action-btn'>📥 画像を保存</button>
+            <button type='button' id='share-copy-text-btn' class='action-btn'>📋 テキストコピー</button>
+          </div>
+          <button type='button' id='share-replay-btn' class='action-btn replay'>🔄 もう一度遊ぶ</button>
+        </div>
+      </div>
     </div>
   </body>
 </html>
