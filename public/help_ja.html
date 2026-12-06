@@ -1,41 +1,148 @@
-<html>
-<head>
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-</head>
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>遊び方 - Glyple</title>
+    <link rel="stylesheet" href="./help.css" />
+    <script type="module" src="./src/help.js"></script>
+  </head>
+  <body>
+    <main class="help-shell">
+      <header class="help-header">
+        <div class="help-brand">
+          <span class="help-logo">Glyple</span>
+          <span class="help-subtitle">遊び方</span>
+        </div>
+        <nav class="help-nav" aria-label="ヘルプナビゲーション">
+          <a class="nav-pill" href="./help.html">English</a>
+          <a class="nav-pill" href="./">ゲームに戻る</a>
+        </nav>
+      </header>
 
-<body bgcolor='black'>
+      <section class="help-section">
+        <h2>ルール</h2>
+        <p>
+          <strong>Glyple</strong> は、「Ingress のグリフ」と「Wordle」をモチーフにした推理ゲームです。
+        </p>
+        <ul class="rule-list">
+          <li><strong>6回以内</strong> に隠された Ingress のグリフを当てます。</li>
+          <li>盤面の点を一筆でなぞって、実在するグリフを入力します（全 143 グリフ対応）。</li>
+          <li>存在しない形を描いた場合は画面が揺れ、試行回数は消費されません。</li>
+          <li>推測するたびに、盤面の線の色と上部のバッジで正解への近さが表示されます。</li>
+        </ul>
+        <div class="note-box">
+          グリフ一覧の参考：
+          <a
+            href="https://fevgames.net/ingress/ingress-guide/actions/glyph-hack/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Fev Games Ingress Glyph Guide</a>
+        </div>
+      </section>
 
-<font color=white>
-<H1>遊び方</H1>
-<p><a href='./help.html'><font color=white>[English]</font></a></p>
+      <section class="help-section">
+        <h2>回答バッジの見方</h2>
+        <p>
+          盤面上部の 6 つの六角バッジは、<strong>その回に入力したグリフ単体</strong> の判定結果を表します。
+        </p>
+        <div class="badge-grid">
+          <div class="badge-item">
+            <div class="badge-icon" data-badge="correct"></div>
+            <div class="badge-desc">
+              <strong>正解（✓）</strong>
+              <span>隠されたグリフと完全一致しました。</span>
+            </div>
+          </div>
+          <div class="badge-item">
+            <div class="badge-icon" data-badge="partial"></div>
+            <div class="badge-desc">
+              <strong>一部一致（−）</strong>
+              <span>この回のグリフに、正解と同じ線が 1 本以上含まれています。</span>
+            </div>
+          </div>
+          <div class="badge-item">
+            <div class="badge-icon" data-badge="miss"></div>
+            <div class="badge-desc">
+              <strong>一致なし（✕）</strong>
+              <span>この回のグリフには、正解に含まれる線が 1 本もありません。</span>
+            </div>
+          </div>
+          <div class="badge-item">
+            <div class="badge-icon" data-badge="empty"></div>
+            <div class="badge-desc">
+              <strong>未回答</strong>
+              <span>残りの試行回数です。</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
-「Glyple」は、「Ingressのグリフ」と「Wordle」をモチーフにしたゲームです。
-<p>👀 🎨または✏️の絵文字をタップして、カラーモードを変更します</p>
+      <section class="help-section">
+        <h2>線の色と表示モード</h2>
+        <p>
+          ゲーム画面右上のモード切替（🎨 / ✏️）をタップすると、カラーモードと破線モード（色覚サポート）をいつでも切り替えられます。
+        </p>
+        <div class="line-legend">
+          <div class="legend-item">
+            <span class="swatch swatch-matched"></span>
+            <span><strong>緑：</strong>正解のグリフに含まれる線</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch swatch-guessed"></span>
+            <span><strong>黄（カラーモード）：</strong>これまで試した正解にない線</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch swatch-guessed-mono"></span>
+            <span><strong>破線（破線モード）：</strong>これまで試した正解にない線</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch swatch-active"></span>
+            <span><strong>ティール：</strong>現在なぞっている線</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch swatch-answer"></span>
+            <span><strong>オレンジ：</strong>6回失敗時に表示される正解</span>
+          </div>
+        </div>
 
-<h4>ルール</h4>
-<p>6回の試行でグリフを推測します。</p>
-<p></p>
-<p>存在するグリプでなければなりません。以下が役に立ちます。</p>
-<ol><a href='https://fevgames.net/ingress/ingress-guide/actions/glyph-hack/'><font color=white>https://fevgames.net/ingress/ingress-guide/actions/glyph-hack/</font></a></ol>
-<p></p>
-<p>推測するたびに、線の色が変わり、推測がグリフにどれだけ近かったかがわかります。</p>
-<p></p>
-<p>ブラウザをリロードすると、もう一度プレイできます。</p>
+        <div class="example-grid">
+          <div class="example-panel">
+            <div class="example-mode-label">カラーモード</div>
+            <div class="example-board" data-example-board="color"></div>
+            <div class="example-caption">seek,search</div>
+          </div>
+          <div class="example-panel">
+            <div class="example-mode-label">破線モード</div>
+            <div class="example-board" data-example-board="mono"></div>
+            <div class="example-caption">seek,search</div>
+          </div>
+        </div>
 
-<H4>例</H4>
+        <div class="note-box">
+          <strong>上の例：</strong><em>seek,search</em> を入力した結果、左の縦線（緑）が正解のグリフに含まれており、残りの黄色／破線は正解に存在しないことを示しています。
+        </div>
+      </section>
 
-<table>
-<tr> <td> <img src='resources/help1.png' /> </td> </tr>
-<tr> <td align=center> <p>🎨 </p> </td> </tr>
-<tr> <td> <img src='resources/help2.png' /> </td> </tr>
-<tr> <td align=center> <p>✏️' </p> </td> </tr>
-<table>
+      <section class="help-section">
+        <h2>シェアとリプレイ</h2>
+        <ul class="rule-list">
+          <li>ゲーム終了時に <strong>リザルトカード画像</strong> が自動生成されます。</li>
+          <li>スマホでは共有シートから画像付きで X 等にポストでき、PC では画像をコピーして X の投稿画面へ貼り付けられます（PNG 保存・テキストコピーにも対応）。</li>
+          <li><strong>もう一度遊ぶ</strong> ボタンから、ブラウザをリロードせずに次の問題へ挑戦できます。</li>
+        </ul>
+      </section>
 
-<p>垂直線の1つが正しいグリフと一致することを示します。</p>
-<p>他の線は、正しいグリフに存在しない線です。</p>
-<p></p>
-
-<font>
-<a href='./'><font color=white>[ゲームに戻る]</font></a>
-</body>
+      <footer class="help-footer">
+        <a class="return-btn" href="./">ゲームに戻る</a>
+        <p class="help-disclaimer">
+          このサイトは、Ingressファンによる非公式の情報サイトです（<a
+            href="https://support.ingress.com/hc/ja/articles/41140416541851-%E3%83%96%E3%83%A9%E3%83%B3%E3%83%89-%E3%83%95%E3%82%A1%E3%83%B3-%E3%82%B5%E3%82%A4%E3%83%88-%E3%82%AC%E3%82%A4%E3%83%89%E3%83%A9%E3%82%A4%E3%83%B3"
+            target="_blank"
+            rel="noopener noreferrer"
+          >ブランド・ファン・サイト・ガイドライン</a>に準拠）。Ingress は Niantic, Inc. の商標です。本サイトは Niantic, Inc. や Niantic Spatial との提携・承認関係はありません。
+        </p>
+      </footer>
+    </main>
+  </body>
 </html>

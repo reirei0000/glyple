@@ -96,8 +96,6 @@ export function drawBadgeToContext(ctx, status, x, y, size) {
   const vertices = getHexVertices(cx, cy, 41 * scale);
 
   ctx.save();
-  ctx.shadowColor = palette.glow;
-  ctx.shadowBlur = 10 * scale;
   ctx.fillStyle = palette.fill;
   ctx.strokeStyle = palette.stroke;
   ctx.lineWidth = (palette.symbol ? 4 : 5) * scale;

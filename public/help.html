@@ -1,40 +1,149 @@
-<html>
-<head>
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-</head>
-<body bgcolor='black'>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How to Play - Glyple</title>
+    <link rel="stylesheet" href="./help.css" />
+    <script type="module" src="./src/help.js"></script>
+  </head>
+  <body>
+    <main class="help-shell">
+      <header class="help-header">
+        <div class="help-brand">
+          <span class="help-logo">Glyple</span>
+          <span class="help-subtitle">How to Play</span>
+        </div>
+        <nav class="help-nav" aria-label="Help navigation">
+          <a class="nav-pill" href="./help_ja.html">日本語</a>
+          <a class="nav-pill" href="./">Return to Game</a>
+        </nav>
+      </header>
 
-<font color=white>
-<H1>HOW TO PLAY</H1>
-<p><a href='./help_ja.html'><font color=white>[日本語]</font></a></p>
+      <section class="help-section">
+        <h2>Rules</h2>
+        <p>
+          <strong>Glyple</strong> is a Wordle-inspired puzzle game based on Ingress Glyphs.
+        </p>
+        <ul class="rule-list">
+          <li>Guess the hidden Ingress Glyph within <strong>6 tries</strong>.</li>
+          <li>Trace dots in a single stroke to draw a valid glyph (143 glyphs supported).</li>
+          <li>If the shape is not a valid glyph, the screen shakes and your attempt is not consumed.</li>
+          <li>After each valid guess, the board lines and top badges update to show how close you are.</li>
+        </ul>
+        <div class="note-box">
+          Glyph reference:
+          <a
+            href="https://fevgames.net/ingress/ingress-guide/actions/glyph-hack/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Fev Games Ingress Glyph Guide</a>
+        </div>
+      </section>
 
-`Glyple` is a game with ingress glyph and wordle as motifs.
-<p>👀 Tap 🎨 or ✏️' emoji to change the color mode</p>
+      <section class="help-section">
+        <h2>Attempt Badges</h2>
+        <p>
+          The 6 hex badges at the top show the result of <strong>each individual guess</strong>:
+        </p>
+        <div class="badge-grid">
+          <div class="badge-item">
+            <div class="badge-icon" data-badge="correct"></div>
+            <div class="badge-desc">
+              <strong>Correct (✓)</strong>
+              <span>Exact match with the hidden glyph.</span>
+            </div>
+          </div>
+          <div class="badge-item">
+            <div class="badge-icon" data-badge="partial"></div>
+            <div class="badge-desc">
+              <strong>Partial Match (−)</strong>
+              <span>At least one line in this guess matches the answer.</span>
+            </div>
+          </div>
+          <div class="badge-item">
+            <div class="badge-icon" data-badge="miss"></div>
+            <div class="badge-desc">
+              <strong>No Match (✕)</strong>
+              <span>None of the lines in this guess exist in the answer.</span>
+            </div>
+          </div>
+          <div class="badge-item">
+            <div class="badge-icon" data-badge="empty"></div>
+            <div class="badge-desc">
+              <strong>Unused</strong>
+              <span>Remaining attempt.</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
-<h4>Rule</h4>
-<p>Guess the Glyph in six tries.</p>
-<p></p>
-<p>Each guess must be a exist glype. The following will be helpful.</p>
-<ol><a href='https://fevgames.net/ingress/ingress-guide/actions/glyph-hack/'><font color=white>https://fevgames.net/ingress/ingress-guide/actions/glyph-hack/</font></a></ol>
-<p></p>
-<p>After each guess, the color of the line will change to show how close your guess was to the glyph.</p>
-<p></p>
-<p>Reload and you can play again.</p>
+      <section class="help-section">
+        <h2>Line Colors &amp; Display Modes</h2>
+        <p>
+          Tap the mode icon (🎨 / ✏️) at the top-right of the game screen to switch between Color Mode and Dashed Mode (color-vision friendly).
+        </p>
+        <div class="line-legend">
+          <div class="legend-item">
+            <span class="swatch swatch-matched"></span>
+            <span><strong>Green:</strong> Line is in the hidden glyph.</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch swatch-guessed"></span>
+            <span><strong>Yellow (Color Mode):</strong> Tried line not in the answer.</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch swatch-guessed-mono"></span>
+            <span><strong>Dashed (Dashed Mode):</strong> Tried line not in the answer.</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch swatch-active"></span>
+            <span><strong>Teal:</strong> Glyph currently being traced.</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch swatch-answer"></span>
+            <span><strong>Orange:</strong> Correct answer revealed after 6 failed tries.</span>
+          </div>
+        </div>
 
-<H4>Examples</H4>
+        <div class="example-grid">
+          <div class="example-panel">
+            <div class="example-mode-label">Color Mode</div>
+            <div class="example-board" data-example-board="color"></div>
+            <div class="example-caption">seek,search</div>
+          </div>
+          <div class="example-panel">
+            <div class="example-mode-label">Dashed Mode</div>
+            <div class="example-board" data-example-board="mono"></div>
+            <div class="example-caption">seek,search</div>
+          </div>
+        </div>
 
-<table>
-<tr> <td> <img src='resources/help1.png' /> </td> </tr>
-<tr> <td align=center> <p>🎨 </p> </td> </tr>
-<tr> <td> <img src='resources/help2.png' /> </td> </tr>
-<tr> <td align=center> <p>✏️' </p> </td> </tr>
-<table>
+        <div class="note-box">
+          <strong>Example above:</strong> After drawing <em>seek,search</em>, the left vertical green line matches the hidden glyph, while the other yellow / dashed lines do not.
+        </div>
+      </section>
 
-<p>Indicates that one of the vertical lines matches the correct glyph.</p>
-<p>The other lines are those that do not exist in the correct glyph.</p>
-<p></p>
+      <section class="help-section">
+        <h2>Share &amp; Play Again</h2>
+        <ul class="rule-list">
+          <li>When the game ends, a <strong>Result Card</strong> image is generated automatically.</li>
+          <li>Share the image and spoiler-free score summary to X or other apps, save the PNG, or copy the text.</li>
+          <li>Select <strong>Play Again</strong> to start a new glyph immediately without reloading the page.</li>
+        </ul>
+      </section>
 
-<font>
-<a href='./'><font color=white>[return to game]</font></a>
-</body>
+      <footer class="help-footer">
+        <a class="return-btn" href="./">Return to Game</a>
+        <p class="help-disclaimer">
+          This is an unofficial fan site created by Ingress fans (in accordance with the
+          <a
+            href="https://support.ingress.com/hc/en-us/articles/41140416541851"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Brand &amp; Fan Site Guidelines</a>). Ingress is a trademark of Niantic, Inc. This site is not affiliated with or endorsed by Niantic, Inc. or Niantic Spatial.
+        </p>
+      </footer>
+    </main>
+  </body>
 </html>

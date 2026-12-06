@@ -16,7 +16,7 @@ const HIT_RADIUS_STEP = 3.6;
 const HIT_MAX_RADIUS = 58;
 const TRAIL_MAX_LIFE = 18;
 const TRAIL_MAX_POINTS = 48;
-const SPARK_COLORS = Object.freeze(['#ebfdff', '#62e4ff', '#29ccff', '#9aa8ff']);
+const SPARK_COLORS = Object.freeze(['#ffffff', '#c8faf3', '#59fbea', '#d4e4e2']);
 const MAX_SPARKS = 140;
 
 function createSpark(x, y, { minSpeed = 0.6, maxSpeed = 2.4, minLife = 16, maxLife = 28 } = {}) {

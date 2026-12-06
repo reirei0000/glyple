@@ -25,7 +25,7 @@
         flex-direction: column;
         overflow: hidden;
         background: #000000;
-        color: #e6fbff;
+        color: #e2eceb;
       }
       hr {
         flex: 0 0 auto;
@@ -34,12 +34,7 @@
         border: none;
         margin: 2px 0 4px;
         padding: 0;
-        background: linear-gradient(
-          90deg,
-          transparent 0%,
-          rgba(56, 216, 255, 0.55) 50%,
-          transparent 100%
-        );
+        background: #275754;
       }
       header {
         flex: 0 0 auto;
@@ -49,7 +44,7 @@
         justify-content: space-between;
         flex-wrap: nowrap;
         padding: 4px 10px 2px;
-        color: #e6fbff;
+        color: #e2eceb;
       }
       header #help {
         display: flex;
@@ -60,16 +55,12 @@
         justify-content: flex-start;
       }
       header #title {
-        font-weight: 800;
-        font-size: clamp(22px, 5.2vmin, 32px);
+        font-weight: 700;
+        font-size: clamp(22px, 5vmin, 30px);
         line-height: 115%;
-        letter-spacing: 0.1em;
+        letter-spacing: 0.12em;
         text-align: center;
-        background: linear-gradient(180deg, #ffffff 20%, #7ceeff 100%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-        filter: drop-shadow(0 0 10px rgba(42, 212, 255, 0.55));
+        color: #ffffff;
         pointer-events: none;
       }
       header #mode {
@@ -107,15 +98,6 @@
         height: 100%;
         overflow: visible;
       }
-      .answer-svg[data-status="correct"] {
-        filter: drop-shadow(0 0 6px rgba(86, 236, 245, 0.75));
-      }
-      .answer-svg[data-status="partial"] {
-        filter: drop-shadow(0 0 6px rgba(232, 210, 108, 0.65));
-      }
-      .answer-svg[data-status="miss"] {
-        filter: drop-shadow(0 0 6px rgba(224, 108, 146, 0.6));
-      }
       #game {
         flex: 1 1 auto;
         min-height: 0;
@@ -143,17 +125,15 @@
         aspect-ratio: 1 / 1;
         width: min(100cqw, 100cqh);
         height: min(100cqw, 100cqh);
-        border-radius: 12px;
         touch-action: none;
       }
       #result {
         flex: 0 0 auto;
         font-weight: 700;
-        font-size: clamp(18px, 4.2vmin, 30px);
+        font-size: clamp(18px, 4.2vmin, 28px);
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: #e6fbff;
-        text-shadow: 0 0 10px rgba(42, 212, 255, 0.55);
+        color: #ffffff;
         line-height: 1.25;
         min-height: 1.25em;
         text-align: center;
@@ -161,11 +141,10 @@
       #fail_result {
         flex: 0 0 auto;
         font-weight: 700;
-        font-size: clamp(18px, 4.2vmin, 30px);
+        font-size: clamp(18px, 4.2vmin, 28px);
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: #ff9a33;
-        text-shadow: 0 0 10px rgba(255, 136, 26, 0.6);
+        color: #f08020;
         line-height: 1.25;
         text-align: center;
       }
@@ -183,40 +162,38 @@
 
       .action-btn {
         appearance: none;
-        border: 1px solid rgba(72, 200, 255, 0.35);
-        border-radius: 6px;
-        background: rgba(12, 24, 40, 0.9);
-        color: #e6fbff;
-        font-size: 14px;
+        border: 1px solid #275754;
+        border-radius: 2px;
+        background: #0a1618;
+        color: #e2eceb;
+        font-size: 13.5px;
         font-weight: 600;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.05em;
         padding: 8px 14px;
         cursor: pointer;
-        transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+        transition: background-color 0.15s, border-color 0.15s;
       }
       .action-btn:hover {
-        background: rgba(20, 42, 68, 0.95);
-        border-color: rgba(96, 224, 255, 0.75);
-        box-shadow: 0 0 10px rgba(42, 212, 255, 0.25);
+        background: #12282b;
+        border-color: #49c5b6;
       }
       .action-btn.primary {
-        background: rgba(20, 140, 210, 0.9);
-        border-color: #46d1ff;
-        color: #ffffff;
-        box-shadow: 0 0 12px rgba(42, 212, 255, 0.3);
+        background: #102d30;
+        border-color: #49c5b6;
+        color: #59fbea;
       }
       .action-btn.primary:hover {
-        background: rgba(30, 162, 236, 0.95);
-        border-color: #82e5ff;
+        background: #173f42;
+        border-color: #59fbea;
       }
       .action-btn.replay {
-        background: rgba(28, 86, 56, 0.9);
-        border-color: #4cd97b;
+        background: #0f261b;
+        border-color: #3ca868;
+        color: #7ee3a3;
       }
       .action-btn.replay:hover {
-        background: rgba(38, 110, 72, 0.95);
-        border-color: #7eeea2;
-        box-shadow: 0 0 10px rgba(76, 217, 123, 0.3);
+        background: #173828;
+        border-color: #52c97a;
       }
 
       .share-modal {
@@ -235,8 +212,7 @@
       .share-backdrop {
         position: absolute;
         inset: 0;
-        background: rgba(2, 6, 14, 0.82);
-        backdrop-filter: blur(4px);
+        background: rgba(0, 0, 0, 0.84);
       }
       .share-dialog {
         position: relative;
@@ -244,13 +220,12 @@
         width: min(400px, 92vw);
         max-height: 92dvh;
         overflow-y: auto;
-        background: #07101c;
-        border: 1px solid rgba(72, 200, 255, 0.45);
-        box-shadow: 0 0 28px rgba(42, 212, 255, 0.2);
-        border-radius: 12px;
+        background: #080f11;
+        border: 1px solid #49c5b6;
+        border-radius: 2px;
         padding: 14px 16px 16px;
         box-sizing: border-box;
-        color: #e6fbff;
+        color: #e2eceb;
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -259,19 +234,21 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #275754;
       }
       .share-title {
-        font-size: 16px;
+        font-size: 14px;
         font-weight: 700;
-        letter-spacing: 0.16em;
-        color: #7ceeff;
+        letter-spacing: 0.18em;
+        color: #59fbea;
       }
       .share-close-btn {
         appearance: none;
         border: none;
         background: transparent;
-        color: #9aa5b8;
-        font-size: 20px;
+        color: #8aa09e;
+        font-size: 18px;
         line-height: 1;
         padding: 4px 8px;
         cursor: pointer;
@@ -283,7 +260,7 @@
         display: flex;
         justify-content: center;
         background: #000000;
-        border-radius: 10px;
+        border: 1px solid #1d3c3a;
         padding: 4px;
       }
       #share-preview {
@@ -292,12 +269,11 @@
         max-height: 48dvh;
         width: auto;
         height: auto;
-        border-radius: 8px;
       }
       #share-status {
         min-height: 1.2em;
         font-size: 12px;
-        color: #9ed2ff;
+        color: #59fbea;
         text-align: center;
       }
       .share-actions {

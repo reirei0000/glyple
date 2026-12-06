@@ -7,20 +7,6 @@ import { BADGE_STATUS, drawBadgeToContext } from './badge.js';
 export const CARD_WIDTH = 600;
 export const CARD_HEIGHT = 760;
 
-function drawRoundedRect(ctx, x, y, w, h, radius) {
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.lineTo(x + w - radius, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-  ctx.lineTo(x + w, y + h - radius);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-  ctx.lineTo(x + radius, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
-  ctx.lineTo(x, y + radius);
-  ctx.quadraticCurveTo(x, y, x + radius, y);
-  ctx.closePath();
-}
-
 export function buildShareFilename(question) {
   const rawName = question?.names?.[0] ?? 'result';
   const safeName = rawName.toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
@@ -38,44 +24,30 @@ export function renderShareCardCanvas({
   canvas.height = CARD_HEIGHT;
   const ctx = canvas.getContext('2d');
 
-  // カード背景と外枠（Ingress HUD 調）
+  // カード背景と外枠（Ingress スキャナー調）
   ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
 
-  drawRoundedRect(ctx, 12, 12, CARD_WIDTH - 24, CARD_HEIGHT - 24, 18);
-  ctx.fillStyle = '#000000';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(72, 200, 255, 0.45)';
+  ctx.strokeStyle = '#275754';
   ctx.lineWidth = 2;
-  ctx.stroke();
+  ctx.strokeRect(12, 12, CARD_WIDTH - 24, CARD_HEIGHT - 24);
 
   // ヘッダ（タイトル & スコア）
   const isWon = gameState.status === GAME_STATUS.WON;
-  ctx.save();
-  if (typeof ctx.createLinearGradient === 'function') {
-    const titleGrad = ctx.createLinearGradient(0, 32, 0, 72);
-    titleGrad.addColorStop(0.2, '#ffffff');
-    titleGrad.addColorStop(1, '#7ceeff');
-    ctx.fillStyle = titleGrad;
-  } else {
-    ctx.fillStyle = '#e6fbff';
-  }
-  ctx.shadowColor = 'rgba(42, 212, 255, 0.55)';
-  ctx.shadowBlur = 10;
-  ctx.font = '800 38px system-ui, -apple-system, sans-serif';
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '700 36px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText('Glyple', 48, 66);
-  ctx.restore();
+  ctx.fillText('Glyple', 44, 64);
 
-  ctx.fillStyle = isWon ? '#4cd97b' : '#ff881a';
-  ctx.font = '700 36px system-ui, -apple-system, sans-serif';
+  ctx.fillStyle = isWon ? '#52c97a' : '#f08020';
+  ctx.font = '700 34px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(formatScore(gameState).replace('/', ' / '), CARD_WIDTH - 48, 66);
+  ctx.fillText(formatScore(gameState).replace('/', ' / '), CARD_WIDTH - 44, 64);
 
   // ヘッダ下の区切り線
-  ctx.strokeStyle = 'rgba(72, 200, 255, 0.28)';
+  ctx.strokeStyle = '#275754';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(40, 82);
