@@ -9,7 +9,7 @@ import {
   drawBadgeToContext,
   getHexVertices,
 } from '../public/src/ui/badge.js';
-import { DomView } from '../public/src/ui/domView.js';
+import { DomView, getInvalidGlyphMessage } from '../public/src/ui/domView.js';
 import { CanvasRenderer } from '../public/src/ui/renderer.js';
 import {
   CARD_HEIGHT,
@@ -120,6 +120,7 @@ describe('DomView', () => {
     const elements = {
       mode: createMockElement(),
       'board-container': createMockElement(),
+      toast: createMockElement(),
       result: createMockElement(),
       fail_result: createMockElement(),
       'post-game-actions': { ...createMockElement(), hidden: true },
@@ -182,6 +183,15 @@ describe('DomView', () => {
     assert.equal(body.classList.contains('shake'), true);
     body.dispatch('animationend');
     assert.equal(body.classList.contains('shake'), false);
+
+    assert.equal(getInvalidGlyphMessage('ja-JP'), '実在するグリフを描いてください');
+    assert.equal(getInvalidGlyphMessage('en-US'), 'Not a valid glyph');
+
+    view.showToast('Not a valid glyph', 5000);
+    assert.equal(elements.toast.textContent, 'Not a valid glyph');
+    assert.equal(elements.toast.classList.contains('is-visible'), true);
+    view.hideToast();
+    assert.equal(elements.toast.classList.contains('is-visible'), false);
   });
 });
 

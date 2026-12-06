@@ -8,17 +8,28 @@ const MODE_LABELS = Object.freeze({
   [COLOR_MODES.MONO]: '✏️',
 });
 
+const DEFAULT_TOAST_DURATION_MS = 2200;
+
+export function getInvalidGlyphMessage(lang = globalThis.navigator?.language) {
+  if (typeof lang === 'string' && lang.toLowerCase().startsWith('ja')) {
+    return '実在するグリフを描いてください';
+  }
+  return 'Not a valid glyph';
+}
+
 export class DomView {
   constructor(doc = document) {
     this._doc = doc;
     this._modeEl = doc.getElementById('mode');
     this._boardContainerEl = doc.getElementById('board-container');
+    this._toastEl = doc.getElementById('toast');
     this._resultEl = doc.getElementById('result');
     this._failResultEl = doc.getElementById('fail_result');
     this._postGameActionsEl = doc.getElementById('post-game-actions');
     this._openShareBtn = doc.getElementById('open-share-btn');
     this._replayBtn = doc.getElementById('replay-btn');
     this._shakeTimerId = null;
+    this._toastTimerId = null;
 
     this._renderAllEmptyBadges();
   }
@@ -65,10 +76,36 @@ export class DomView {
 
   reset() {
     this._renderAllEmptyBadges();
+    this.hideToast();
     this._resultEl.textContent = '';
     this._resultEl.style.textDecoration = '';
     this._failResultEl.textContent = '';
     this.setPostGameActionsVisible(false);
+  }
+
+  showToast(message, durationMs = DEFAULT_TOAST_DURATION_MS) {
+    if (!this._toastEl) {
+      return;
+    }
+    if (this._toastTimerId !== null) {
+      clearTimeout(this._toastTimerId);
+      this._toastTimerId = null;
+    }
+    this._toastEl.textContent = message;
+    this._toastEl.classList.add('is-visible');
+    this._toastTimerId = setTimeout(() => {
+      this.hideToast();
+    }, durationMs);
+  }
+
+  hideToast() {
+    if (this._toastTimerId !== null) {
+      clearTimeout(this._toastTimerId);
+      this._toastTimerId = null;
+    }
+    if (this._toastEl) {
+      this._toastEl.classList.remove('is-visible');
+    }
   }
 
   renderAttempt({ attemptNumber, glyph, attemptStatus, gameStatus, question }) {

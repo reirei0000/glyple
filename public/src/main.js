@@ -6,7 +6,7 @@ import {
   saveColorMode,
   toggleColorMode,
 } from './storage/settings.js';
-import { DomView } from './ui/domView.js';
+import { DomView, getInvalidGlyphMessage } from './ui/domView.js';
 import { PointerInputController } from './ui/input.js';
 import { CanvasRenderer } from './ui/renderer.js';
 import { ShareModal } from './ui/shareModal.js';
@@ -98,6 +98,7 @@ function startApp() {
     height: BOARD_SIZE,
     isEnabled: () => !game.isFinished,
     onStart: () => {
+      view.hideToast();
       trail = [];
       requestRender();
     },
@@ -143,6 +144,7 @@ function startApp() {
       const outcome = game.submitPath(passes);
       if (outcome.type === 'invalid') {
         view.triggerInvalidShake();
+        view.showToast(getInvalidGlyphMessage());
       } else if (outcome.type === 'accepted') {
         view.renderAttempt(outcome);
         if (game.isFinished) {

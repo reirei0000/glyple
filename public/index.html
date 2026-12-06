@@ -109,6 +109,7 @@
         flex-direction: column;
       }
       #board-container {
+        position: relative;
         flex: 1 1 auto;
         min-height: 0;
         width: 100%;
@@ -117,6 +118,30 @@
         justify-content: center;
         align-items: center;
         overflow: hidden;
+      }
+      .toast {
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        max-width: calc(100% - 24px);
+        padding: 7px 14px;
+        background: #111417;
+        border: 1px solid #cab558;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.18s ease, visibility 0.18s ease;
+      }
+      .toast.is-visible {
+        opacity: 1;
+        visibility: visible;
       }
       #board-container canvas {
         display: block;
@@ -319,6 +344,7 @@
         </div>
       </div>
       <div id='board-container'>
+        <div id='toast' class='toast' role='status' aria-live='polite'></div>
       </div>
       <div id='result'></div>
       <div id='fail_result'></div>
