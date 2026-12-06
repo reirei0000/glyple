@@ -38,8 +38,6 @@ export class CanvasRenderer {
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
-    canvas.style.width = '100vmin';
-    canvas.style.height = '100vmin';
     canvas.style.touchAction = 'none';
 
     this._canvas = canvas;
