@@ -12,6 +12,7 @@ export class PointerInputController {
     hitRadius = DEFAULT_HIT_RADIUS,
     isEnabled = () => true,
     onStart = null,
+    onMove = null,
     onParticle = null,
     onHitPoint = null,
     onComplete = null,
@@ -24,6 +25,7 @@ export class PointerInputController {
     this._hitRadius = hitRadius;
     this._isEnabled = isEnabled;
     this._onStart = onStart;
+    this._onMove = onMove;
     this._onParticle = onParticle;
     this._onHitPoint = onHitPoint;
     this._onComplete = onComplete;
@@ -31,6 +33,7 @@ export class PointerInputController {
 
     this._activePointerId = null;
     this._passes = [];
+    this._pointerPos = null;
 
     this._handlePointerDown = this._handlePointerDown.bind(this);
     this._handlePointerMove = this._handlePointerMove.bind(this);
@@ -44,6 +47,10 @@ export class PointerInputController {
 
   get passes() {
     return [...this._passes];
+  }
+
+  get pointerPos() {
+    return this._pointerPos ? { ...this._pointerPos } : null;
   }
 
   attach() {
@@ -87,6 +94,8 @@ export class PointerInputController {
       return;
     }
 
+    this._pointerPos = pos;
+    this._onMove?.(pos.x, pos.y);
     this._onParticle?.(pos.x, pos.y);
 
     const hit = this._findHitPoint(pos.x, pos.y);
@@ -155,6 +164,7 @@ export class PointerInputController {
   _resetPointer(pointerId) {
     this._activePointerId = null;
     this._passes = [];
+    this._pointerPos = null;
     try {
       if (this._element.hasPointerCapture?.(pointerId)) {
         this._element.releasePointerCapture(pointerId);

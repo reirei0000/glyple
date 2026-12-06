@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 
 import { ATTEMPT_STATUS, GAME_STATUS, GameState } from '../public/src/core/gameState.js';
 import { COLOR_MODES } from '../public/src/storage/settings.js';
+import {
+  BADGE_STATUS,
+  buildBadgeSvg,
+  drawBadgeToContext,
+  getHexVertices,
+} from '../public/src/ui/badge.js';
 import { DomView } from '../public/src/ui/domView.js';
 import { CanvasRenderer } from '../public/src/ui/renderer.js';
 import {
@@ -17,7 +23,8 @@ function createMockElement() {
   const listeners = new Map();
   return {
     textContent: '',
-    src: './resources/answer.png',
+    innerHTML: '',
+    dataset: {},
     style: {},
     children: [],
     offsetWidth: 100,
@@ -48,8 +55,68 @@ function createMockElement() {
   };
 }
 
+function createMockCanvas2dContext(ops = []) {
+  return {
+    fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 0,
+    lineCap: '',
+    lineJoin: '',
+    font: '',
+    textAlign: '',
+    textBaseline: '',
+    globalAlpha: 1,
+    globalCompositeOperation: 'source-over',
+    shadowColor: '',
+    shadowBlur: 0,
+    save: () => ops.push('save'),
+    restore: () => ops.push('restore'),
+    translate: (...args) => ops.push(['translate', ...args]),
+    createRadialGradient: () => ({ addColorStop: () => {} }),
+    createLinearGradient: () => ({ addColorStop: () => {} }),
+    fillRect: (...args) => ops.push(['fillRect', ...args]),
+    strokeRect: (...args) => ops.push(['strokeRect', ...args]),
+    beginPath: () => ops.push('beginPath'),
+    closePath: () => ops.push('closePath'),
+    arc: (...args) => ops.push(['arc', ...args]),
+    fill: () => ops.push('fill'),
+    moveTo: (...args) => ops.push(['moveTo', ...args]),
+    lineTo: (...args) => ops.push(['lineTo', ...args]),
+    quadraticCurveTo: (...args) => ops.push(['quadraticCurveTo', ...args]),
+    stroke: () => ops.push('stroke'),
+    setLineDash: (dash) => ops.push(['setLineDash', dash]),
+    fillText: (text) => ops.push(['fillText', text]),
+  };
+}
+
+describe('badge vector renderer', () => {
+  it('generates 6 vertices and distinct SVG markup for each badge status', () => {
+    assert.equal(getHexVertices(50, 50, 41).length, 6);
+
+    const emptySvg = buildBadgeSvg(BADGE_STATUS.EMPTY);
+    const correctSvg = buildBadgeSvg(BADGE_STATUS.CORRECT);
+    const partialSvg = buildBadgeSvg(BADGE_STATUS.PARTIAL);
+    const missSvg = buildBadgeSvg(BADGE_STATUS.MISS);
+
+    assert.ok(emptySvg.includes('data-status="empty"'));
+    assert.ok(correctSvg.includes('M30,52 L44,66 L71,35'));
+    assert.ok(partialSvg.includes('<line x1="32" y1="50" x2="68" y2="50"'));
+    assert.ok(missSvg.includes('M35,35 L65,65 M65,35 L35,65'));
+  });
+
+  it('draws all badge states to a Canvas 2D context', () => {
+    for (const status of Object.values(BADGE_STATUS)) {
+      const ops = [];
+      const ctx = createMockCanvas2dContext(ops);
+      drawBadgeToContext(ctx, status, 10, 20, 48);
+      assert.ok(ops.includes('fill'));
+      assert.ok(ops.includes('stroke'));
+    }
+  });
+});
+
 describe('DomView', () => {
-  it('renders attempt results, icons, lose state, and cleans up shake class', () => {
+  it('renders vector SVG badges, lose state, reset, and cleans up shake class', () => {
     const elements = {
       mode: createMockElement(),
       'board-container': createMockElement(),
@@ -74,6 +141,9 @@ describe('DomView', () => {
     };
 
     const view = new DomView(doc);
+    assert.equal(elements.answer1.dataset.status, BADGE_STATUS.EMPTY);
+    assert.ok(elements.answer1.innerHTML.includes('<svg'));
+
     view.setColorMode(COLOR_MODES.MONO);
     assert.equal(elements.mode.textContent, '✏️');
 
@@ -85,7 +155,8 @@ describe('DomView', () => {
       question: { path: '0949', names: ['advance'] },
     });
     assert.equal(elements.result.textContent, 'see');
-    assert.equal(elements.answer1.src, './resources/bg_succ_mono.png');
+    assert.equal(elements.answer1.dataset.status, ATTEMPT_STATUS.PARTIAL);
+    assert.ok(elements.answer1.innerHTML.includes('data-status="partial"'));
 
     view.renderAttempt({
       attemptNumber: 6,
@@ -94,14 +165,14 @@ describe('DomView', () => {
       gameStatus: GAME_STATUS.LOST,
       question: { path: '0949', names: ['advance'] },
     });
-    assert.equal(elements.answer6.src, './resources/bg_fail_mono.png');
+    assert.equal(elements.answer6.dataset.status, ATTEMPT_STATUS.MISS);
     assert.equal(elements.result.style.textDecoration, 'line-through');
     assert.equal(elements.fail_result.textContent, 'advance');
     assert.equal(elements['post-game-actions'].hidden, false);
 
     view.reset();
-    assert.equal(elements.answer1.src, './resources/answer.png');
-    assert.equal(elements.answer6.src, './resources/answer.png');
+    assert.equal(elements.answer1.dataset.status, BADGE_STATUS.EMPTY);
+    assert.equal(elements.answer6.dataset.status, BADGE_STATUS.EMPTY);
     assert.equal(elements.result.textContent, '');
     assert.equal(elements.result.style.textDecoration, '');
     assert.equal(elements.fail_result.textContent, '');
@@ -115,32 +186,10 @@ describe('DomView', () => {
 });
 
 describe('CanvasRenderer', () => {
-  it('renders color and mono themes using standard Canvas 2D API without errors', () => {
+  it('renders Ingress-style glow lines, trail, sparks, and shockwaves', async () => {
     const ops = [];
-    const ctx = {
-      fillStyle: '',
-      strokeStyle: '',
-      lineWidth: 0,
-      lineCap: '',
-      lineJoin: '',
-      globalAlpha: 1,
-      save: () => ops.push('save'),
-      restore: () => ops.push('restore'),
-      translate: (...args) => ops.push(['translate', ...args]),
-      fillRect: (...args) => ops.push(['fillRect', ...args]),
-      drawImage: (...args) => ops.push(['drawImage', ...args]),
-      beginPath: () => ops.push('beginPath'),
-      arc: (...args) => ops.push(['arc', ...args]),
-      fill: () => ops.push('fill'),
-      moveTo: (...args) => ops.push(['moveTo', ...args]),
-      lineTo: (...args) => ops.push(['lineTo', ...args]),
-      stroke: () => ops.push('stroke'),
-      setLineDash: (dash) => ops.push(['setLineDash', dash]),
-    };
-
+    const ctx = createMockCanvas2dContext(ops);
     const origDocument = globalThis.document;
-    const origImage = globalThis.Image;
-    let imageLoadHandler = null;
 
     globalThis.document = {
       createElement(tag) {
@@ -156,13 +205,6 @@ describe('CanvasRenderer', () => {
         };
       },
     };
-    globalThis.Image = class {
-      addEventListener(type, fn) {
-        if (type === 'load') {
-          imageLoadHandler = fn;
-        }
-      }
-    };
 
     try {
       let loaded = false;
@@ -175,12 +217,17 @@ describe('CanvasRenderer', () => {
       });
       assert.equal(renderer.canvas.style.touchAction, 'none');
 
-      imageLoadHandler();
+      await Promise.resolve();
       assert.equal(loaded, true);
 
       const sampleFrame = {
-        hits: [{ x: 250, y: 34, radius: 10 }],
-        particles: [{ x: 250, y: 100, life: 50 }],
+        hits: [{ x: 250, y: 34, radius: 22, maxRadius: 58 }],
+        particles: [{ x: 250, y: 100, vx: 1.5, vy: -1, size: 2.2, life: 15, maxLife: 24, color: '#62e4ff' }],
+        trail: [
+          { x: 250, y: 34, life: 12, maxLife: 18 },
+          { x: 250, y: 120, life: 18, maxLife: 18 },
+        ],
+        pointerPos: { x: 250, y: 120 },
         activePoints: [
           { x: 250, y: 34 },
           { x: 250, y: 250 },
@@ -193,7 +240,7 @@ describe('CanvasRenderer', () => {
       renderer.render({ colorMode: COLOR_MODES.COLOR, ...sampleFrame });
       renderer.render({ colorMode: COLOR_MODES.MONO, ...sampleFrame });
 
-      assert.ok(ops.some((op) => Array.isArray(op) && op[0] === 'drawImage'));
+      assert.ok(ops.some((op) => Array.isArray(op) && op[0] === 'fillRect'));
       assert.ok(
         ops.some(
           (op) =>
@@ -206,7 +253,6 @@ describe('CanvasRenderer', () => {
       );
     } finally {
       globalThis.document = origDocument;
-      globalThis.Image = origImage;
     }
   });
 });
@@ -217,32 +263,10 @@ describe('shareCard', () => {
     assert.equal(buildShareFilename({ names: ['advance'] }), 'glyple-advance.png');
   });
 
-  it('renders a full result card canvas with header, icons, board, and answer name', () => {
-    const texts = [];
+  it('renders a full result card canvas with vector badges, board, and answer name', () => {
+    const ops = [];
+    const ctx = createMockCanvas2dContext(ops);
     let boardRendered = false;
-
-    const ctx = {
-      fillStyle: '',
-      strokeStyle: '',
-      lineWidth: 0,
-      font: '',
-      textAlign: '',
-      textBaseline: '',
-      fillRect() {},
-      strokeRect() {},
-      beginPath() {},
-      closePath() {},
-      moveTo() {},
-      lineTo() {},
-      quadraticCurveTo() {},
-      arc() {},
-      fill() {},
-      stroke() {},
-      drawImage() {},
-      fillText(text) {
-        texts.push(text);
-      },
-    };
 
     const mockDoc = {
       createElement(tag) {
@@ -275,9 +299,12 @@ describe('shareCard', () => {
       gameState: game,
       colorMode: COLOR_MODES.COLOR,
       boardRenderer,
-      iconImages: {},
       doc: mockDoc,
     });
+
+    const texts = ops
+      .filter((op) => Array.isArray(op) && op[0] === 'fillText')
+      .map((op) => op[1]);
 
     assert.equal(canvas.width, CARD_WIDTH);
     assert.equal(canvas.height, CARD_HEIGHT);

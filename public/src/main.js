@@ -11,10 +11,29 @@ import { PointerInputController } from './ui/input.js';
 import { CanvasRenderer } from './ui/renderer.js';
 import { ShareModal } from './ui/shareModal.js';
 
-const HIT_RADIUS_STEP = 5;
-const HIT_MAX_RADIUS = 60;
-const PARTICLE_INITIAL_LIFE = 100;
-const PARTICLE_JITTER = 10;
+const HIT_INITIAL_RADIUS = 12;
+const HIT_RADIUS_STEP = 3.6;
+const HIT_MAX_RADIUS = 58;
+const TRAIL_MAX_LIFE = 18;
+const TRAIL_MAX_POINTS = 48;
+const SPARK_COLORS = Object.freeze(['#ebfdff', '#62e4ff', '#29ccff', '#9aa8ff']);
+const MAX_SPARKS = 140;
+
+function createSpark(x, y, { minSpeed = 0.6, maxSpeed = 2.4, minLife = 16, maxLife = 28 } = {}) {
+  const angle = Math.random() * Math.PI * 2;
+  const speed = minSpeed + Math.random() * (maxSpeed - minSpeed);
+  const maxLifeVal = Math.floor(minLife + Math.random() * (maxLife - minLife));
+  return {
+    x: x + (Math.random() * 6 - 3),
+    y: y + (Math.random() * 6 - 3),
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed,
+    size: 1.4 + Math.random() * 1.8,
+    life: maxLifeVal,
+    maxLife: maxLifeVal,
+    color: SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)],
+  };
+}
 
 function startApp() {
   const game = new GameState();
@@ -26,6 +45,7 @@ function startApp() {
 
   let hits = [];
   let particles = [];
+  let trail = [];
   let animationFrameId = null;
 
   const renderer = new CanvasRenderer({
@@ -40,6 +60,7 @@ function startApp() {
     game.reset();
     hits = [];
     particles = [];
+    trail = [];
     view.reset();
     requestRender();
   }
@@ -64,25 +85,58 @@ function startApp() {
     onReplay: resetGame,
   });
 
+  function pushSparks(newSparks) {
+    particles.push(...newSparks);
+    if (particles.length > MAX_SPARKS) {
+      particles = particles.slice(particles.length - MAX_SPARKS);
+    }
+  }
+
   const input = new PointerInputController({
     element: renderer.canvas,
     width: BOARD_SIZE,
     height: BOARD_SIZE,
     isEnabled: () => !game.isFinished,
     onStart: () => {
-      particles = [];
+      trail = [];
       requestRender();
     },
-    onParticle: (x, y) => {
-      particles.push({
-        x: x + (Math.random() * PARTICLE_JITTER - PARTICLE_JITTER / 2),
-        y: y + (Math.random() * PARTICLE_JITTER - PARTICLE_JITTER / 2),
-        life: PARTICLE_INITIAL_LIFE,
-      });
+    onMove: (x, y) => {
+      const prev = trail[trail.length - 1];
+      const dist = prev ? Math.hypot(x - prev.x, y - prev.y) : Infinity;
+      if (dist >= 3) {
+        trail.push({ x, y, life: TRAIL_MAX_LIFE, maxLife: TRAIL_MAX_LIFE });
+        if (trail.length > TRAIL_MAX_POINTS) {
+          trail.shift();
+        }
+        const count = dist > 18 ? 2 : 1;
+        const sparks = [];
+        for (let i = 0; i < count; i += 1) {
+          sparks.push(createSpark(x, y));
+        }
+        pushSparks(sparks);
+      }
       requestRender();
     },
     onHitPoint: (_pointId, coord) => {
-      hits.push({ x: coord.x, y: coord.y, radius: 0 });
+      hits.push({
+        x: coord.x,
+        y: coord.y,
+        radius: HIT_INITIAL_RADIUS,
+        maxRadius: HIT_MAX_RADIUS,
+      });
+      const burst = [];
+      for (let i = 0; i < 10; i += 1) {
+        burst.push(
+          createSpark(coord.x, coord.y, {
+            minSpeed: 1.8,
+            maxSpeed: 4.5,
+            minLife: 18,
+            maxLife: 32,
+          }),
+        );
+      }
+      pushSparks(burst);
       requestRender();
     },
     onComplete: (passes) => {
@@ -118,11 +172,22 @@ function startApp() {
 
     hits = hits
       .map((hit) => ({ ...hit, radius: hit.radius + HIT_RADIUS_STEP }))
-      .filter((hit) => hit.radius < HIT_MAX_RADIUS);
+      .filter((hit) => hit.radius < hit.maxRadius);
+
+    trail = trail
+      .map((pt) => ({ ...pt, life: pt.life - 1 }))
+      .filter((pt) => pt.life > 0);
 
     particles = particles
-      .map((particle) => ({ ...particle, life: particle.life - 1 }))
-      .filter((particle) => particle.life > 0);
+      .map((p) => ({
+        ...p,
+        x: p.x + p.vx,
+        y: p.y + p.vy,
+        vx: p.vx * 0.93,
+        vy: p.vy * 0.93,
+        life: p.life - 1,
+      }))
+      .filter((p) => p.life > 0);
 
     const activePoints = input.passes.map((pointId) =>
       pointIdToCoord(pointId, BOARD_SIZE, BOARD_SIZE),
@@ -132,13 +197,20 @@ function startApp() {
       colorMode,
       hits,
       particles,
+      trail,
+      pointerPos: input.pointerPos,
       activePoints,
       guessedSegments: edgesToSegments(game.guessedEdges, BOARD_SIZE, BOARD_SIZE),
       matchedSegments: edgesToSegments(game.matchedEdges, BOARD_SIZE, BOARD_SIZE),
       revealedSegments: edgesToSegments(game.revealedAnswerEdges, BOARD_SIZE, BOARD_SIZE),
     });
 
-    if (hits.length > 0 || particles.length > 0 || input.isDrawing) {
+    if (
+      hits.length > 0 ||
+      particles.length > 0 ||
+      trail.length > 0 ||
+      input.isDrawing
+    ) {
       requestRender();
     }
   }

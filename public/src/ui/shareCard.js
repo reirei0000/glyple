@@ -1,49 +1,11 @@
 import { BOARD_SIZE } from '../data/glyphs.js';
 import { edgesToSegments } from '../core/glyph.js';
-import { ATTEMPT_STATUS, GAME_STATUS } from '../core/gameState.js';
+import { GAME_STATUS } from '../core/gameState.js';
 import { formatScore } from '../core/shareText.js';
+import { BADGE_STATUS, drawBadgeToContext } from './badge.js';
 
 export const CARD_WIDTH = 600;
 export const CARD_HEIGHT = 760;
-
-const ICON_SOURCES = Object.freeze({
-  empty: './resources/answer.png',
-  [ATTEMPT_STATUS.CORRECT]: './resources/bg_atari_mono.png',
-  [ATTEMPT_STATUS.PARTIAL]: './resources/bg_succ_mono.png',
-  [ATTEMPT_STATUS.MISS]: './resources/bg_fail_mono.png',
-});
-
-const FALLBACK_ICON_COLORS = Object.freeze({
-  empty: '#333b4d',
-  [ATTEMPT_STATUS.CORRECT]: '#4ea8de',
-  [ATTEMPT_STATUS.PARTIAL]: '#cab558',
-  [ATTEMPT_STATUS.MISS]: '#c94c4c',
-});
-
-const imageCache = new Map();
-
-function loadImage(src) {
-  if (imageCache.has(src)) {
-    return imageCache.get(src);
-  }
-
-  const promise = new Promise((resolve) => {
-    const img = new Image();
-    img.addEventListener('load', () => resolve(img), { once: true });
-    img.addEventListener('error', () => resolve(null), { once: true });
-    img.src = src;
-  });
-
-  imageCache.set(src, promise);
-  return promise;
-}
-
-async function loadIconImages() {
-  const entries = await Promise.all(
-    Object.entries(ICON_SOURCES).map(async ([key, src]) => [key, await loadImage(src)]),
-  );
-  return Object.fromEntries(entries);
-}
 
 function drawRoundedRect(ctx, x, y, w, h, radius) {
   ctx.beginPath();
@@ -69,7 +31,6 @@ export function renderShareCardCanvas({
   gameState,
   colorMode,
   boardRenderer,
-  iconImages = {},
   doc = document,
 }) {
   const canvas = doc.createElement('canvas');
@@ -77,39 +38,51 @@ export function renderShareCardCanvas({
   canvas.height = CARD_HEIGHT;
   const ctx = canvas.getContext('2d');
 
-  // カード背景と外枠
-  ctx.fillStyle = '#0b0d12';
+  // カード背景と外枠（Ingress HUD 調）
+  ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
 
-  drawRoundedRect(ctx, 12, 12, CARD_WIDTH - 24, CARD_HEIGHT - 24, 20);
+  drawRoundedRect(ctx, 12, 12, CARD_WIDTH - 24, CARD_HEIGHT - 24, 18);
   ctx.fillStyle = '#000000';
   ctx.fill();
-  ctx.strokeStyle = '#2a3140';
+  ctx.strokeStyle = 'rgba(72, 200, 255, 0.45)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
   // ヘッダ（タイトル & スコア）
   const isWon = gameState.status === GAME_STATUS.WON;
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '700 38px system-ui, -apple-system, sans-serif';
+  ctx.save();
+  if (typeof ctx.createLinearGradient === 'function') {
+    const titleGrad = ctx.createLinearGradient(0, 32, 0, 72);
+    titleGrad.addColorStop(0.2, '#ffffff');
+    titleGrad.addColorStop(1, '#7ceeff');
+    ctx.fillStyle = titleGrad;
+  } else {
+    ctx.fillStyle = '#e6fbff';
+  }
+  ctx.shadowColor = 'rgba(42, 212, 255, 0.55)';
+  ctx.shadowBlur = 10;
+  ctx.font = '800 38px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillText('Glyple', 48, 66);
+  ctx.restore();
 
-  ctx.fillStyle = isWon ? '#6aac64' : '#fd7e00';
+  ctx.fillStyle = isWon ? '#4cd97b' : '#ff881a';
   ctx.font = '700 36px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'right';
+  ctx.textBaseline = 'alphabetic';
   ctx.fillText(formatScore(gameState).replace('/', ' / '), CARD_WIDTH - 48, 66);
 
   // ヘッダ下の区切り線
-  ctx.strokeStyle = '#242b38';
+  ctx.strokeStyle = 'rgba(72, 200, 255, 0.28)';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(40, 82);
   ctx.lineTo(CARD_WIDTH - 40, 82);
   ctx.stroke();
 
-  // 回答アイコン列（6スロット）
+  // 回答バッジ列（6スロット・ベクター描画）
   const slotCount = gameState.maxAttempts;
   const iconSize = 48;
   const iconGap = 8;
@@ -119,17 +92,9 @@ export function renderShareCardCanvas({
   const attempts = gameState.attempts;
 
   for (let i = 0; i < slotCount; i += 1) {
-    const statusKey = attempts[i]?.status ?? 'empty';
+    const statusKey = attempts[i]?.status ?? BADGE_STATUS.EMPTY;
     const x = startX + i * (iconSize + iconGap);
-    const img = iconImages[statusKey];
-    if (img) {
-      ctx.drawImage(img, x, iconsY, iconSize, iconSize);
-    } else {
-      ctx.fillStyle = FALLBACK_ICON_COLORS[statusKey] ?? '#333b4d';
-      ctx.beginPath();
-      ctx.arc(x + iconSize / 2, iconsY + iconSize / 2, iconSize / 2 - 4, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    drawBadgeToContext(ctx, statusKey, x, iconsY, iconSize);
   }
 
   // 最終盤面（500 x 500、エフェクトなしのクリーン描画）
@@ -190,12 +155,10 @@ export async function createShareCardAsset({
   colorMode,
   boardRenderer,
 }) {
-  const iconImages = await loadIconImages();
   const canvas = renderShareCardCanvas({
     gameState,
     colorMode,
     boardRenderer,
-    iconImages,
   });
   const blob = await canvasToPngBlob(canvas);
   const filename = buildShareFilename(gameState.question);

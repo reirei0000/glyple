@@ -40,12 +40,14 @@ describe('PointerInputController', () => {
   it('tracks vertices across pointerdown -> pointermove -> pointerup and ignores duplicates', () => {
     const canvas = createMockCanvas();
     const hits = [];
+    const moves = [];
     let completed = null;
 
     const controller = new PointerInputController({
       element: canvas,
       width: 500,
       height: 500,
+      onMove: (x, y) => moves.push({ x, y }),
       onHitPoint: (pointId) => hits.push(pointId),
       onComplete: (passes) => {
         completed = passes;
@@ -59,11 +61,14 @@ describe('PointerInputController', () => {
     canvas.dispatch('pointermove', { pointerId: 1, clientX: 250, clientY: 250 });
     canvas.dispatch('pointermove', { pointerId: 1, clientX: 250, clientY: 466 });
     assert.deepEqual(controller.passes, ['0', 'a', '3']);
+    assert.deepEqual(controller.pointerPos, { x: 250, y: 466 });
+    assert.equal(moves.length, 4);
 
     canvas.dispatch('pointerup', { pointerId: 1, clientX: 250, clientY: 466 });
     assert.deepEqual(hits, ['0', 'a', '3']);
     assert.deepEqual(completed, ['0', 'a', '3']);
     assert.equal(controller.isDrawing, false);
+    assert.equal(controller.pointerPos, null);
     assert.deepEqual(controller.passes, []);
   });
 

@@ -1,14 +1,7 @@
 import { MAX_ATTEMPTS } from '../data/glyphs.js';
-import { ATTEMPT_STATUS, GAME_STATUS } from '../core/gameState.js';
+import { GAME_STATUS } from '../core/gameState.js';
 import { COLOR_MODES } from '../storage/settings.js';
-
-const DEFAULT_ANSWER_ICON_SRC = './resources/answer.png';
-
-const ATTEMPT_ICON_SRC = Object.freeze({
-  [ATTEMPT_STATUS.CORRECT]: './resources/bg_atari_mono.png',
-  [ATTEMPT_STATUS.PARTIAL]: './resources/bg_succ_mono.png',
-  [ATTEMPT_STATUS.MISS]: './resources/bg_fail_mono.png',
-});
+import { BADGE_STATUS, buildBadgeSvg } from './badge.js';
 
 const MODE_LABELS = Object.freeze({
   [COLOR_MODES.COLOR]: '🎨',
@@ -26,6 +19,25 @@ export class DomView {
     this._openShareBtn = doc.getElementById('open-share-btn');
     this._replayBtn = doc.getElementById('replay-btn');
     this._shakeTimerId = null;
+
+    this._renderAllEmptyBadges();
+  }
+
+  _setAnswerBadge(attemptNumber, status) {
+    const answerEl = this._doc.getElementById(`answer${attemptNumber}`);
+    if (!answerEl) {
+      return;
+    }
+    answerEl.innerHTML = buildBadgeSvg(status);
+    if (answerEl.dataset) {
+      answerEl.dataset.status = status;
+    }
+  }
+
+  _renderAllEmptyBadges() {
+    for (let i = 1; i <= MAX_ATTEMPTS; i += 1) {
+      this._setAnswerBadge(i, BADGE_STATUS.EMPTY);
+    }
   }
 
   mountCanvas(canvas) {
@@ -52,13 +64,7 @@ export class DomView {
   }
 
   reset() {
-    for (let i = 1; i <= MAX_ATTEMPTS; i += 1) {
-      const answerIcon = this._doc.getElementById(`answer${i}`);
-      if (answerIcon) {
-        answerIcon.src = DEFAULT_ANSWER_ICON_SRC;
-      }
-    }
-
+    this._renderAllEmptyBadges();
     this._resultEl.textContent = '';
     this._resultEl.style.textDecoration = '';
     this._failResultEl.textContent = '';
@@ -67,11 +73,7 @@ export class DomView {
 
   renderAttempt({ attemptNumber, glyph, attemptStatus, gameStatus, question }) {
     this._resultEl.textContent = glyph.names.join(',');
-
-    const answerIcon = this._doc.getElementById(`answer${attemptNumber}`);
-    if (answerIcon && ATTEMPT_ICON_SRC[attemptStatus]) {
-      answerIcon.src = ATTEMPT_ICON_SRC[attemptStatus];
-    }
+    this._setAnswerBadge(attemptNumber, attemptStatus);
 
     if (gameStatus === GAME_STATUS.LOST) {
       this._resultEl.style.textDecoration = 'line-through';

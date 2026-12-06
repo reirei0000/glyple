@@ -16,6 +16,7 @@
         height: 100%;
         margin: 0;
         padding: 0;
+        font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', system-ui, -apple-system, sans-serif;
       }
       body {
         height: 100vh;
@@ -23,13 +24,22 @@
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        background: black;
+        background: #000000;
+        color: #e6fbff;
       }
       hr {
         flex: 0 0 auto;
-        width: calc(100% - 6px);
-        margin: 3px;
+        width: 100%;
+        height: 1px;
+        border: none;
+        margin: 2px 0 4px;
         padding: 0;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(56, 216, 255, 0.55) 50%,
+          transparent 100%
+        );
       }
       header {
         flex: 0 0 auto;
@@ -38,8 +48,8 @@
         align-items: center;
         justify-content: space-between;
         flex-wrap: nowrap;
-        margin: 2px 2px 2px 0;
-        color: white;
+        padding: 4px 10px 2px;
+        color: #e6fbff;
       }
       header #help {
         display: flex;
@@ -50,10 +60,16 @@
         justify-content: flex-start;
       }
       header #title {
-        font-weight: 700;
-        font-size: clamp(20px, 5vmin, 32px);
-        line-height: 100%;
+        font-weight: 800;
+        font-size: clamp(22px, 5.2vmin, 32px);
+        line-height: 115%;
+        letter-spacing: 0.1em;
         text-align: center;
+        background: linear-gradient(180deg, #ffffff 20%, #7ceeff 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 0 10px rgba(42, 212, 255, 0.55));
         pointer-events: none;
       }
       header #mode {
@@ -75,12 +91,30 @@
         display: grid;
         grid-template-columns: repeat(6, 1fr);
         grid-template-rows: repeat(1, 1fr);
+        gap: 4px;
         width: min(300px, 90vw, 45dvh);
       }
       .answer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        aspect-ratio: 1 / 1;
+        width: 100%;
+      }
+      .answer-svg {
         display: block;
         width: 100%;
-        height: auto;
+        height: 100%;
+        overflow: visible;
+      }
+      .answer-svg[data-status="correct"] {
+        filter: drop-shadow(0 0 6px rgba(86, 236, 245, 0.75));
+      }
+      .answer-svg[data-status="partial"] {
+        filter: drop-shadow(0 0 6px rgba(232, 210, 108, 0.65));
+      }
+      .answer-svg[data-status="miss"] {
+        filter: drop-shadow(0 0 6px rgba(224, 108, 146, 0.6));
       }
       #game {
         flex: 1 1 auto;
@@ -109,23 +143,30 @@
         aspect-ratio: 1 / 1;
         width: min(100cqw, 100cqh);
         height: min(100cqw, 100cqh);
+        border-radius: 12px;
         touch-action: none;
       }
       #result {
         flex: 0 0 auto;
         font-weight: 700;
-        font-size: clamp(18px, 4.5vmin, 32px);
-        color: white;
-        line-height: 1.2;
-        min-height: 1.2em;
+        font-size: clamp(18px, 4.2vmin, 30px);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #e6fbff;
+        text-shadow: 0 0 10px rgba(42, 212, 255, 0.55);
+        line-height: 1.25;
+        min-height: 1.25em;
         text-align: center;
       }
       #fail_result {
         flex: 0 0 auto;
         font-weight: 700;
-        font-size: clamp(18px, 4.5vmin, 32px);
-        color: orange;
-        line-height: 1.2;
+        font-size: clamp(18px, 4.2vmin, 30px);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #ff9a33;
+        text-shadow: 0 0 10px rgba(255, 136, 26, 0.6);
+        line-height: 1.25;
         text-align: center;
       }
 
@@ -142,36 +183,40 @@
 
       .action-btn {
         appearance: none;
-        border: 1px solid #3c4659;
-        border-radius: 8px;
-        background: #161b26;
-        color: #ffffff;
+        border: 1px solid rgba(72, 200, 255, 0.35);
+        border-radius: 6px;
+        background: rgba(12, 24, 40, 0.9);
+        color: #e6fbff;
         font-size: 14px;
         font-weight: 600;
+        letter-spacing: 0.04em;
         padding: 8px 14px;
         cursor: pointer;
-        transition: background-color 0.15s, border-color 0.15s;
+        transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
       }
       .action-btn:hover {
-        background: #232b3c;
-        border-color: #5b6985;
+        background: rgba(20, 42, 68, 0.95);
+        border-color: rgba(96, 224, 255, 0.75);
+        box-shadow: 0 0 10px rgba(42, 212, 255, 0.25);
       }
       .action-btn.primary {
-        background: #1d9bf0;
-        border-color: #1d9bf0;
+        background: rgba(20, 140, 210, 0.9);
+        border-color: #46d1ff;
         color: #ffffff;
+        box-shadow: 0 0 12px rgba(42, 212, 255, 0.3);
       }
       .action-btn.primary:hover {
-        background: #1a8cd8;
-        border-color: #1a8cd8;
+        background: rgba(30, 162, 236, 0.95);
+        border-color: #82e5ff;
       }
       .action-btn.replay {
-        background: #2e5c3a;
-        border-color: #3f7a4f;
+        background: rgba(28, 86, 56, 0.9);
+        border-color: #4cd97b;
       }
       .action-btn.replay:hover {
-        background: #397248;
-        border-color: #4f9462;
+        background: rgba(38, 110, 72, 0.95);
+        border-color: #7eeea2;
+        box-shadow: 0 0 10px rgba(76, 217, 123, 0.3);
       }
 
       .share-modal {
@@ -190,7 +235,8 @@
       .share-backdrop {
         position: absolute;
         inset: 0;
-        background: rgba(0, 0, 0, 0.78);
+        background: rgba(2, 6, 14, 0.82);
+        backdrop-filter: blur(4px);
       }
       .share-dialog {
         position: relative;
@@ -198,12 +244,13 @@
         width: min(400px, 92vw);
         max-height: 92dvh;
         overflow-y: auto;
-        background: #0f131b;
-        border: 1px solid #2d3545;
-        border-radius: 14px;
+        background: #07101c;
+        border: 1px solid rgba(72, 200, 255, 0.45);
+        box-shadow: 0 0 28px rgba(42, 212, 255, 0.2);
+        border-radius: 12px;
         padding: 14px 16px 16px;
         box-sizing: border-box;
-        color: #ffffff;
+        color: #e6fbff;
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -216,7 +263,8 @@
       .share-title {
         font-size: 16px;
         font-weight: 700;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.16em;
+        color: #7ceeff;
       }
       .share-close-btn {
         appearance: none;
@@ -276,7 +324,7 @@
       }
     </style>
   </head>
-  <body style="background: black">
+  <body>
     <header>
       <div id='help'><a style='text-decoration: none;' target="_blank" rel="noopener noreferrer" href=help.html>❔</a></div>
       <div id='title'>Glyple</div>
@@ -286,12 +334,12 @@
     <div id='game'>
       <div class='answers'>
         <div class='answers-board'>
-          <img id='answer1' class='answer' src='./resources/answer.png' />
-          <img id='answer2' class='answer' src='./resources/answer.png' />
-          <img id='answer3' class='answer' src='./resources/answer.png' />
-          <img id='answer4' class='answer' src='./resources/answer.png' />
-          <img id='answer5' class='answer' src='./resources/answer.png' />
-          <img id='answer6' class='answer' src='./resources/answer.png' />
+          <div id='answer1' class='answer'></div>
+          <div id='answer2' class='answer'></div>
+          <div id='answer3' class='answer'></div>
+          <div id='answer4' class='answer'></div>
+          <div id='answer5' class='answer'></div>
+          <div id='answer6' class='answer'></div>
         </div>
       </div>
       <div id='board-container'>
